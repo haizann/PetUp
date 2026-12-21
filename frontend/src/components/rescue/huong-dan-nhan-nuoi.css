@@ -1,0 +1,225 @@
+.adopt-guide {
+  margin-top: 52px;
+  padding-top: 44px;
+  border-top: 1px solid #e2edf2;
+}
+
+.adopt-guide--compact {
+  margin-top: 36px;
+  padding-top: 36px;
+}
+
+.adopt-guide-head {
+  max-width: 700px;
+  margin-bottom: 28px;
+}
+
+.adopt-guide-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #eaf9f7;
+  color: #269c8f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.adopt-guide-head h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  color: #082b49;
+  line-height: 1.25;
+}
+
+.adopt-guide-head p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #5b6d7e;
+  line-height: 1.65;
+}
+
+.adopt-guide-layout {
+  display: grid;
+  gap: 24px;
+}
+
+.adopt-guide-block {
+  background: #ffffff;
+  border: 1px solid #e5eef2;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(8, 43, 73, 0.04);
+}
+
+.adopt-guide-block-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.adopt-guide-block-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #082b49;
+}
+
+.adopt-guide-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adopt-guide-pill--mint {
+  background: #eaf9f7;
+  color: #249689;
+}
+
+.adopt-guide-pill--coral {
+  background: #fff1ed;
+  color: #e24e2d;
+}
+
+/* Lưới 4 yêu cầu nhận nuôi */
+.adopt-guide-req-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adopt-guide-req-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e8f1f5;
+  background: #f9fcfd;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.adopt-guide-req-card:hover {
+  border-color: #bfeae4;
+  background: #ffffff;
+}
+
+.adopt-guide-req-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #eaf9f7;
+  color: #2ba597;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adopt-guide-req-body h4 {
+  margin: 0 0 4px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #082b49;
+}
+
+.adopt-guide-req-body p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #5b6d7e;
+  line-height: 1.55;
+}
+
+/* Quy trình 4 bước */
+.adopt-guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adopt-guide-step-card {
+  position: relative;
+  padding: 18px 16px;
+  border-radius: 12px;
+  border: 1px solid #e5eef2;
+  border-top: 3px solid #53c9bb;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adopt-guide-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adopt-guide-step-num {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ff5e3a;
+}
+
+.adopt-guide-step-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #f2fbf9;
+  color: #2ba597;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adopt-guide-step-card h4 {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #082b49;
+  line-height: 1.35;
+}
+
+.adopt-guide-step-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #5b6d7e;
+  line-height: 1.55;
+}
+
+@media (max-width: 1024px) {
+  .adopt-guide-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .adopt-guide {
+    margin-top: 36px;
+    padding-top: 28px;
+  }
+
+  .adopt-guide-block {
+    padding: 18px 16px;
+  }
+
+  .adopt-guide-req-grid,
+  .adopt-guide-steps {
+    grid-template-columns: 1fr;
+  }
+}

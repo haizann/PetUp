@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Khu vực Tài khoản khách hàng (/tai-khoan/*)
+   Đồng bộ phong cách tối giản, thoáng mắt, thống nhất tông Teal (#2ba597) & Navy (#082b49)
+   ========================================================================== */
+
+.petup-account-portal {
+  background: #f5f8fa;
+  color: #1e293b;
+}
+
+/* Header tài khoản gọn gàng, sạch sẽ */
+.petup-account-header {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(8, 43, 73, 0.035);
+}
+
+/* Sidebar có phân nhóm rõ ràng */
+.petup-account-sidebar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(8, 43, 73, 0.035);
+}
+
+.petup-account-nav-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 10px 12px 6px;
+}
+
+.petup-account-nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #475569;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+  text-align: left;
+  width: 100%;
+}
+
+.petup-account-nav-btn:hover {
+  background: #f1f5f9;
+  color: #082b49;
+}
+
+.petup-account-nav-btn.is-active {
+  background: #eaf9f7;
+  color: #082b49;
+  font-weight: 600;
+  border-color: #bfeae4;
+}
+
+.petup-account-nav-btn.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #2ba597;
+}
+
+/* Đồng bộ màu sắc chủ đạo trên toàn bộ nội dung tài khoản */
+.petup-account-content .bg-white.rounded-2xl {
+  border-radius: 16px;
+  border-color: #e2e8f0;
+  box-shadow: 0 2px 10px rgba(8, 43, 73, 0.03);
+}
+
+.petup-account-content h2 {
+  color: #082b49;
+  letter-spacing: -0.015em;
+}
+
+/* Thống nhất nút hành động chính sang tông Teal của Danang PetUp */
+.petup-account-content button.bg-emerald-600,
+.petup-account-content button.bg-indigo-600,
+.petup-account-content button.bg-slate-900 {
+  background-color: #2ba597;
+  color: #ffffff;
+  border-radius: 10px;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.petup-account-content button.bg-emerald-600:hover:not(:disabled),
+.petup-account-content button.bg-indigo-600:hover:not(:disabled),
+.petup-account-content button.bg-slate-900:hover:not(:disabled) {
+  background-color: #238d81;
+}
+
+/* Ô tìm kiếm & select gọn gàng, dễ bấm */
+.petup-account-content input[type='text'],
+.petup-account-content select {
+  min-height: 40px;
+  border-color: #dbe4ec;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.petup-account-content input[type='text']:focus,
+.petup-account-content select:focus {
+  border-color: #2ba597;
+  box-shadow: 0 0 0 3px rgba(43, 165, 151, 0.14);
+  outline: none;
+}
+
+/* Cải thiện độ thoáng cho các thẻ item danh sách */
+.petup-account-content .rounded-2xl.border.transition:hover {
+  border-color: #bfeae4;
+  box-shadow: 0 6px 20px rgba(8, 43, 73, 0.06);
+}
+
+@media (max-width: 1023px) {
+  .petup-account-nav-group-title {
+    display: none;
+  }
+
+  .petup-account-nav-btn {
+    width: auto;
+    flex-shrink: 0;
+    padding: 0 14px;
+  }
+
+  .petup-account-nav-btn.is-active::before {
+    display: none;
+  }
+}

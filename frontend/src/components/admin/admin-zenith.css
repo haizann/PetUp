@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Zenith / Shadcn-ui minimal achromatic design system scoped strictly to /admin
+   Applies consistently across ALL admin list, detail, create, and edit views.
+   ========================================================================== */
+
+.admin-zenith {
+  --z-bg: #fcfcfc;
+  --z-surface: #ffffff;
+  --z-sidebar: #fafafa;
+  --z-muted-surface: #f4f4f5;
+  --z-border: #e4e4e7;
+  --z-border-soft: #f1f1f4;
+  --z-text: #09090b;
+  --z-text-secondary: #52525b;
+  --z-muted: #71717a;
+  --z-primary: #18181b;
+  --z-primary-hover: #27272a;
+  background-color: var(--z-bg);
+  color: var(--z-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* 1. Surfaces, Cards & Containers */
+.admin-zenith main .rounded-2xl {
+  border-radius: 0.75rem;
+}
+
+.admin-zenith main .border-slate-200,
+.admin-zenith main .border-slate-200\/80,
+.admin-zenith main .border-slate-200\/70,
+.admin-zenith main .border-slate-100 {
+  border-color: var(--z-border);
+}
+
+.admin-zenith main .shadow-sm,
+.admin-zenith main .shadow-xs {
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+
+/* 2. Typography & Tabular Numerals */
+.admin-zenith main table,
+.admin-zenith main .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-zenith main .text-slate-900,
+.admin-zenith main .text-slate-800 {
+  color: #18181b;
+}
+
+.admin-zenith main .text-slate-600,
+.admin-zenith main .text-slate-500 {
+  color: #71717a;
+}
+
+/* 3. Data Tables (all admin list pages) */
+.admin-zenith table thead {
+  background-color: #fafafa !important;
+}
+
+.admin-zenith table thead th {
+  color: #71717a !important;
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.admin-zenith table tbody {
+  border-color: #f1f1f4;
+}
+
+.admin-zenith table tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+.admin-zenith table tbody tr:hover {
+  background-color: #fafafa !important;
+}
+
+.admin-zenith table tbody td {
+  border-color: #f1f1f4;
+}
+
+/* Crisp dark numerals for money/totals in tables */
+.admin-zenith table tbody td.text-emerald-700,
+.admin-zenith table tbody td .text-emerald-700 {
+  color: #09090b;
+}
+
+/* 4. Form Inputs, Selects & Textareas (Create / Edit Modals & Filter Bars) */
+.admin-zenith input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-zenith select,
+.admin-zenith textarea {
+  border-color: #e4e4e7;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #09090b;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-zenith input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover:not(:disabled),
+.admin-zenith select:hover:not(:disabled),
+.admin-zenith textarea:hover:not(:disabled) {
+  border-color: #d4d4d8;
+}
+
+.admin-zenith input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+.admin-zenith select:focus,
+.admin-zenith textarea:focus {
+  border-color: #18181b !important;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08) !important;
+  outline: none !important;
+}
+
+.admin-zenith input:disabled,
+.admin-zenith select:disabled,
+.admin-zenith textarea:disabled,
+.admin-zenith input[readonly] {
+  background-color: #fafafa !important;
+  color: #71717a;
+}
+
+.admin-zenith form label {
+  color: #18181b;
+  font-weight: 500;
+}
+
+/* 5. Primary & Secondary Buttons (Zenith monochrome charcoal CTA; Danger stays red) */
+.admin-zenith main button.bg-emerald-600,
+.admin-zenith main button.bg-emerald-700,
+.admin-zenith main button.bg-teal-600,
+.admin-zenith main button.bg-blue-600,
+.admin-zenith main button.bg-indigo-600,
+.admin-zenith main a.bg-emerald-600 {
+  background-color: var(--z-primary) !important;
+  border-color: var(--z-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08);
+}
+
+.admin-zenith main button.bg-emerald-600:hover:not(:disabled),
+.admin-zenith main button.bg-emerald-700:hover:not(:disabled),
+.admin-zenith main button.bg-teal-600:hover:not(:disabled),
+.admin-zenith main button.bg-blue-600:hover:not(:disabled),
+.admin-zenith main button.bg-indigo-600:hover:not(:disabled),
+.admin-zenith main a.bg-emerald-600:hover {
+  background-color: var(--z-primary-hover) !important;
+  border-color: var(--z-primary-hover) !important;
+}
+
+/* Secondary soft tinted buttons inside admin modals & views */
+.admin-zenith main button.bg-emerald-50,
+.admin-zenith main button.bg-blue-50,
+.admin-zenith main button.bg-indigo-50,
+.admin-zenith main button.bg-teal-50 {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  border: 1px solid #e4e4e7 !important;
+}
+
+.admin-zenith main button.bg-emerald-50:hover:not(:disabled),
+.admin-zenith main button.bg-blue-50:hover:not(:disabled),
+.admin-zenith main button.bg-indigo-50:hover:not(:disabled),
+.admin-zenith main button.bg-teal-50:hover:not(:disabled) {
+  background-color: #f4f4f5 !important;
+  border-color: #d4d4d8 !important;
+}
+
+/* Secondary cancel buttons in modals */
+.admin-zenith main button.bg-slate-100 {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  color: #3f3f46;
+}
+
+.admin-zenith main button.bg-slate-100:hover:not(:disabled) {
+  background-color: #f4f4f5;
+  color: #09090b;
+}
+
+/* 6. Detail Modals & Info Panels */
+.admin-zenith .fixed.inset-0 {
+  margin: 0 !important;
+}
+
+.admin-zenith .fixed.inset-0 .bg-slate-50,
+.admin-zenith .fixed.inset-0 .bg-slate-50\/50,
+.admin-zenith .fixed.inset-0 .bg-slate-50\/80 {
+  background-color: #fafafa;
+  border-color: #e4e4e7;
+}
+
+.admin-zenith .fixed.inset-0 .bg-emerald-50\/60,
+.admin-zenith .fixed.inset-0 .bg-emerald-50\/70,
+.admin-zenith .fixed.inset-0 .bg-emerald-50 {
+  background-color: #fafafa;
+  border-color: #e4e4e7;
+}
+
+/* 7. Embedded Profile Page (/admin/profile) harmonized to Zenith */
+.admin-zenith .profile-card,
+.admin-zenith .profile-section-card {
+  border-radius: 0.75rem;
+  border-color: #e4e4e7;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+
+/* 8. Subtle Scrollbars */
+.admin-zenith ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.admin-zenith ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-zenith ::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+
+.admin-zenith ::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}

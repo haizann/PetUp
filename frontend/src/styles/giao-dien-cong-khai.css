@@ -1,0 +1,661 @@
+/* ==========================================================================
+   PetUp Public / Customer Unified Theme — Colorlib Leopet Aesthetic
+   Palette: Deep Navy (#082b49) + Fresh Mint-Teal (#53c9bb) + Coral (#ff5e3a)
+   Scoped strictly to `.public-layout` and `.auth-shelter-page`
+   (Admin Portal `/admin/*` stays completely untouched in Zenith style)
+   ========================================================================== */
+
+.public-layout,
+.auth-shelter-page {
+  --leo-navy: #082b49;
+  --leo-teal: #53c9bb;
+  --leo-teal-hover: #3eb5a7;
+  --leo-teal-soft: #eaf9f7;
+  --leo-teal-border: #bfeae4;
+  --leo-coral: #ff5e3a;
+  --leo-coral-hover: #e54926;
+  --leo-text: #223240;
+  --leo-muted: #627182;
+  --leo-bg: #f4f9fb;
+  --leo-border: #e5eef2;
+  --shop-green: #3eb5a7;
+  --shop-dark: #082b49;
+  --shop-muted: #627182;
+  --donation-green: #3eb5a7;
+  --donation-dark: #082b49;
+  --donation-muted: #627182;
+  background-color: var(--leo-bg);
+  color: var(--leo-text);
+}
+
+/* ==========================================================================
+   1. NAVBAR (.public-navbar) — Always Fixed Top + Pet Paw Hover/Active Watermark
+   ========================================================================== */
+.public-layout .public-navbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 40 !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-bottom: 1px solid #e5eef2 !important;
+  box-shadow: 0 1px 2px rgba(8, 43, 73, 0.04) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.public-layout .public-navbar.is-scrolled {
+  border-bottom-color: #dce7ee !important;
+  box-shadow: 0 6px 20px rgba(8, 43, 73, 0.08) !important;
+}
+
+.public-layout .public-content-area {
+  padding-top: 72px;
+}
+
+@media (max-width: 560px) {
+  .public-layout .public-content-area {
+    padding-top: 63px;
+  }
+}
+
+.public-layout .navbar-brand {
+  min-width: auto !important;
+  gap: 10px !important;
+}
+
+.public-layout .navbar-brand .brand-icon {
+  background: #2ba597 !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.public-layout .navbar-brand .brand-title {
+  color: #082b49 !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.public-layout .navbar-brand .brand-title span {
+  color: #2ba597;
+}
+
+.public-layout .navbar-nav {
+  gap: 6px !important;
+}
+
+.public-layout .navbar-nav .nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 15px !important;
+  color: #1e293b !important;
+  font-weight: 600;
+  font-size: 0.9rem !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  overflow: visible;
+  transition: color 0.2s ease;
+}
+
+.public-layout .navbar-nav .nav-link-text {
+  position: relative;
+  z-index: 1;
+}
+
+.public-layout .navbar-nav .nav-paw-bg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  color: #2ba597;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.7) rotate(-16deg);
+  transition: opacity 0.22s ease, transform 0.24s ease;
+}
+
+.public-layout .navbar-nav .nav-link:hover {
+  color: #2ba597 !important;
+  background: transparent !important;
+}
+
+.public-layout .navbar-nav .nav-link:hover .nav-paw-bg {
+  opacity: 0.22;
+  transform: translate(-50%, -50%) scale(1) rotate(-12deg);
+}
+
+.public-layout .navbar-nav .nav-link.active {
+  color: #082b49 !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.public-layout .navbar-nav .nav-link.active .nav-paw-bg {
+  opacity: 0.30;
+  transform: translate(-50%, -50%) scale(1.06) rotate(-10deg);
+}
+
+@media (max-width: 900px) {
+  .public-layout .navbar-nav .nav-link {
+    justify-content: flex-start;
+    padding: 11px 14px !important;
+  }
+
+  .public-layout .navbar-nav .nav-paw-bg {
+    left: auto;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    transform: translateY(-50%) scale(0.8) rotate(-12deg);
+  }
+
+  .public-layout .navbar-nav .nav-link:hover .nav-paw-bg,
+  .public-layout .navbar-nav .nav-link.active .nav-paw-bg {
+    transform: translateY(-50%) scale(1) rotate(-10deg);
+  }
+
+  .public-layout .navbar-nav .nav-link.active {
+    background: #eaf9f7 !important;
+  }
+}
+
+.public-layout .navbar-actions .cart-btn {
+  background: #ffffff !important;
+  color: #082b49 !important;
+  border: 1px solid #dbe7ee !important;
+  border-radius: 999px !important;
+}
+
+.public-layout .navbar-actions .cart-btn:hover {
+  border-color: #53c9bb !important;
+  color: #3eb5a7 !important;
+  background: #f4fbfa !important;
+}
+
+.public-layout .navbar-actions .cart-badge {
+  background: #ff5e3a !important;
+  color: #ffffff !important;
+}
+
+.public-layout .navbar-actions .auth-buttons .btn-primary {
+  background: #53c9bb !important;
+  border-color: #53c9bb !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+.public-layout .navbar-actions .auth-buttons .btn-primary:hover {
+  background: #3eb5a7 !important;
+  border-color: #3eb5a7 !important;
+}
+
+.public-layout .navbar-actions .auth-buttons .btn-secondary {
+  background: #ffffff !important;
+  border: 1px solid #cfe0ea !important;
+  color: #082b49 !important;
+  border-radius: 999px !important;
+}
+
+.public-layout .navbar-actions .auth-buttons .btn-secondary:hover {
+  border-color: #082b49 !important;
+  background: #f4f9fb !important;
+}
+
+.public-layout .user-info-chip {
+  background: #ffffff !important;
+  border: 1px solid #dbe7ee !important;
+  border-radius: 999px !important;
+}
+
+.public-layout .user-info-chip:hover {
+  border-color: #53c9bb !important;
+}
+
+.public-layout .avatar-chip {
+  background: #082b49 !important;
+  color: #7ee4d8 !important;
+}
+
+.public-layout .management-link {
+  background: #082b49 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+
+.public-layout .management-link:hover {
+  background: #ff5e3a !important;
+  color: #ffffff !important;
+}
+
+.public-layout .account-menu {
+  border: 1px solid #e5eef2 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 14px 34px rgba(8, 43, 73, 0.12) !important;
+}
+
+.public-layout .account-menu button:hover {
+  background: #eaf9f7 !important;
+  color: #082b49 !important;
+}
+
+/* ==========================================================================
+   2. FOOTER (.public-footer) — Deep Royal Navy #082b49 + Mint-Teal + Coral
+   ========================================================================== */
+.public-layout .public-footer {
+  background: #082b49 !important;
+  color: #b5c7d8 !important;
+  border-top: 3px solid #53c9bb !important;
+}
+
+.public-layout .footer-brand-icon {
+  background: #53c9bb !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+}
+
+.public-layout .footer-brand-title,
+.public-layout .footer-heading {
+  color: #ffffff !important;
+}
+
+.public-layout .footer-brand-sub {
+  color: #93acc4 !important;
+}
+
+.public-layout .footer-hotline {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e6eff7 !important;
+  border-radius: 10px !important;
+}
+
+.public-layout .footer-hotline svg,
+.public-layout .footer-hotline strong,
+.public-layout .footer-contacts .contact-icon {
+  color: #7ee4d8 !important;
+}
+
+.public-layout .footer-links button:hover,
+.public-layout .footer-contacts a:hover {
+  color: #7ee4d8 !important;
+}
+
+.public-layout .footer-donate-btn {
+  background: #ff5e3a !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+}
+
+.public-layout .footer-donate-btn:hover {
+  background: #e54926 !important;
+}
+
+.public-layout .footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.10) !important;
+  color: #8ba5bd !important;
+}
+
+/* ==========================================================================
+   3. SHARED PUBLIC PAGES (Shop, Detail, Cart, Checkout, Adoption, Account, Donation, Info)
+   ========================================================================== */
+.public-layout .public-content-area,
+.public-layout .adoption-detail-page,
+.public-layout .adoption-registration-page,
+.public-layout .public-detail-page,
+.public-layout .public-info-page,
+.public-layout .donation-page-redesign,
+.public-layout .shop-page-redesign {
+  background-color: #f4f9fb !important;
+}
+
+/* Primary Leopet CTA buttons */
+.public-layout .public-content-area button.bg-emerald-600,
+.public-layout .public-content-area button.bg-emerald-700,
+.public-layout .public-content-area button.bg-teal-600,
+.public-layout .public-content-area .adoption-apply-btn,
+.public-layout .public-content-area .adoption-primary-btn,
+.public-layout .public-content-area .donation-primary-btn,
+.public-layout .public-content-area .btn-primary,
+.public-layout .public-content-area .shop-cart-button,
+.public-layout .public-content-area .home-btn-primary,
+.auth-shelter-page button.bg-emerald-600,
+.auth-shelter-page button.bg-emerald-700 {
+  background-color: #53c9bb !important;
+  border-color: #53c9bb !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 16px rgba(83, 201, 187, 0.24) !important;
+}
+
+.public-layout .public-content-area button.bg-emerald-600:hover:not(:disabled),
+.public-layout .public-content-area button.bg-emerald-700:hover:not(:disabled),
+.public-layout .public-content-area button.bg-teal-600:hover:not(:disabled),
+.public-layout .public-content-area .adoption-apply-btn:hover:not(:disabled),
+.public-layout .public-content-area .adoption-primary-btn:hover:not(:disabled),
+.public-layout .public-content-area .donation-primary-btn:hover:not(:disabled),
+.public-layout .public-content-area .btn-primary:hover:not(:disabled),
+.public-layout .public-content-area .shop-cart-button:hover:not(:disabled),
+.public-layout .public-content-area .home-btn-primary:hover:not(:disabled),
+.auth-shelter-page button.bg-emerald-600:hover:not(:disabled),
+.auth-shelter-page button.bg-emerald-700:hover:not(:disabled) {
+  background-color: #3eb5a7 !important;
+  border-color: #3eb5a7 !important;
+}
+
+/* Outline / secondary buttons on customer pages */
+.public-layout .public-content-area button.border-emerald-600,
+.public-layout .public-content-area .adoption-outline-btn {
+  border-color: #082b49 !important;
+  color: #082b49 !important;
+  background: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+.public-layout .public-content-area button.border-emerald-600:hover:not(:disabled),
+.public-layout .public-content-area .adoption-outline-btn:hover:not(:disabled) {
+  background: #082b49 !important;
+  color: #ffffff !important;
+}
+
+/* Harmonize public form focus rings */
+.public-layout input:not([type="checkbox"]):not([type="radio"]):focus,
+.public-layout select:focus,
+.public-layout textarea:focus,
+.auth-shelter-page input:not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: #53c9bb !important;
+  box-shadow: 0 0 0 3px rgba(83, 201, 187, 0.18) !important;
+  outline: none !important;
+}
+
+/* Shop filter panel & sidebar */
+.public-layout .shop-filter-panel {
+  border-color: #e5eef2 !important;
+  border-radius: 14px !important;
+}
+
+.public-layout .shop-filter-label,
+.public-layout .shop-filter-heading strong {
+  color: #082b49 !important;
+}
+
+.public-layout .shop-filter-heading svg,
+.public-layout .shop-discount-check svg,
+.public-layout .shop-clear-filter {
+  color: #3eb5a7 !important;
+}
+
+.public-layout .shop-category-list button.active,
+.public-layout .shop-category-list button:hover {
+  background: #eaf9f7 !important;
+  color: #082b49 !important;
+}
+
+.public-layout .shop-search-wrap,
+.public-layout .shop-select,
+.public-layout .shop-sort-wrap select {
+  border-color: #dce8ee !important;
+  border-radius: 10px !important;
+}
+
+/* Adoption Detail & Registration pages */
+.public-layout .adoption-back-btn,
+.public-layout .public-back-btn,
+.public-layout .adoption-registration-breadcrumb button {
+  color: #082b49 !important;
+}
+
+.public-layout .adoption-back-btn:hover,
+.public-layout .public-back-btn:hover,
+.public-layout .adoption-registration-breadcrumb button:hover {
+  color: #3eb5a7 !important;
+}
+
+.public-layout .adoption-detail-status,
+.public-layout .adoption-eyebrow,
+.public-layout .donation-section-kicker,
+.public-layout .product-brand {
+  color: #3eb5a7 !important;
+}
+
+.public-layout .adoption-gallery-main {
+  border-radius: 14px !important;
+  overflow: hidden;
+  background: #edf5f7;
+  border: 1px solid #e5eef2;
+}
+
+.public-layout .adoption-gallery-main img {
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.public-layout .adoption-gallery-thumbs button,
+.public-layout .product-gallery-thumbs button {
+  border-radius: 10px !important;
+  border-color: #dce8ee !important;
+}
+
+.public-layout .adoption-gallery-thumbs button:hover,
+.public-layout .product-gallery-thumbs button.active {
+  border-color: #53c9bb !important;
+}
+
+.public-layout .adoption-health-box,
+.public-layout .adoption-already-applied {
+  background: #eaf9f7 !important;
+  border: 1px solid #bfeae4 !important;
+  border-radius: 12px !important;
+  color: #082b49 !important;
+}
+
+.public-layout .adoption-waiting-banner {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: #fff4f0;
+  border: 1px solid #ffd6ca;
+  color: #082b49;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.public-layout .adoption-waiting-banner svg {
+  color: #ff5e3a;
+  flex-shrink: 0;
+}
+
+.public-layout .adoption-waiting-banner strong {
+  color: #e54926;
+  font-weight: 700;
+}
+
+.public-layout .adoption-health-box svg,
+.public-layout .adoption-fact-grid svg,
+.public-layout .adoption-detail-extra svg,
+.public-layout .info-feature-list svg,
+.public-layout .contact-card svg {
+  color: #3eb5a7 !important;
+}
+
+.public-layout .adoption-registration-pet-card,
+.public-layout .adoption-registration-form,
+.public-layout .adoption-detail-story,
+.public-layout .product-info-panel,
+.public-layout .product-related,
+.public-layout .contact-card,
+.public-layout .contact-form,
+.public-layout .donation-money-card,
+.public-layout .donation-bank-card,
+.public-layout .donation-ledger-card {
+  background: #ffffff !important;
+  border: 1px solid #e5eef2 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 18px rgba(8, 43, 73, 0.04) !important;
+}
+
+.public-layout .adoption-progress>div,
+.public-layout .adoption-progress-fill {
+  background: #53c9bb !important;
+}
+
+/* Donation page interactive chips & stats */
+.public-layout .donation-amounts button.active {
+  background: #53c9bb !important;
+  border-color: #53c9bb !important;
+  color: #ffffff !important;
+}
+
+.public-layout .donation-amounts button:hover:not(.active) {
+  border-color: #53c9bb !important;
+  color: #082b49 !important;
+}
+
+.public-layout .donation-purpose-grid article {
+  background: #ffffff !important;
+  border: 1px solid #e5eef2 !important;
+  border-radius: 14px !important;
+}
+
+.public-layout .donation-purpose-grid article span,
+.public-layout .donation-card-icon {
+  background: #eaf9f7 !important;
+  color: #3eb5a7 !important;
+}
+
+/* About & Contact info pages */
+.public-layout .public-process-list>div {
+  background: #ffffff !important;
+  border: 1px solid #e5eef2 !important;
+  border-top: 3px solid #53c9bb !important;
+  border-radius: 14px !important;
+}
+
+.public-layout .public-process-list b {
+  color: #ff5e3a !important;
+}
+
+.public-layout .contact-map {
+  background: #eaf3f7 !important;
+  color: #082b49 !important;
+  border: 1px solid #d7e5ee !important;
+  border-radius: 14px !important;
+  height: 260px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  display: block !important;
+  margin-top: 20px !important;
+}
+
+.public-layout .contact-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.public-layout .contact-map-link {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #2ba597;
+  text-decoration: none;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.public-layout .contact-map-link:hover {
+  color: #082b49;
+}
+
+/* Account, Cart, Checkout & Profile pages — harmonize emerald accents to Leopet Teal/Navy */
+.public-layout .public-content-area .text-emerald-700,
+.public-layout .public-content-area .text-emerald-600 {
+  color: #2ba597;
+}
+
+.public-layout .public-content-area .bg-emerald-50,
+.public-layout .public-content-area .bg-emerald-50\/70 {
+  background-color: #eaf9f7;
+}
+
+.public-layout .public-content-area .border-emerald-200,
+.public-layout .public-content-area .border-emerald-200\/80 {
+  border-color: #bfeae4;
+}
+
+/* Pagination across public pages */
+.public-layout .adoption-pagination button.active {
+  background: #53c9bb !important;
+  border-color: #53c9bb !important;
+  color: #ffffff !important;
+}
+
+.public-layout .adoption-pagination button:hover:not(:disabled):not(.active) {
+  border-color: #53c9bb !important;
+  color: #082b49 !important;
+}
+
+/* Auth pages harmonized accents */
+.auth-shelter-page {
+  background: #f4f9fb;
+}
+
+.auth-shelter-page .text-emerald-600,
+.auth-shelter-page .text-emerald-700 {
+  color: #3eb5a7 !important;
+}
+
+.auth-shelter-page .bg-emerald-50 {
+  background-color: #eaf9f7 !important;
+}
+
+.auth-shelter-page .border-emerald-200 {
+  border-color: #bfeae4 !important;
+}
+
+/* ==========================================================================
+   4. SCROLL REVEAL — Hiển thị mượt mà từng khối khi người dùng cuộn đến
+   ========================================================================== */
+.public-layout .sr-item {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms);
+}
+
+.public-layout .sr-item.sr-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-layout .sr-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Ngăn space-y-* của container cha đẩy tụt backdrop modal fixed inset-0 xuống dưới */
+.fixed.inset-0 {
+  margin: 0 !important;
+}

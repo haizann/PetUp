@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Hệ thống thông báo Toast chuyên nghiệp (Sonner / Shadcn minimal style)
+   ========================================================================== */
+
+.petup-toast-viewport {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.petup-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px 15px;
+  background: rgba(255, 255, 255, 0.98);
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px -6px rgba(15, 23, 42, 0.12),
+    0 4px 10px -2px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  pointer-events: auto;
+  animation: petupToastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.petup-toast:hover {
+  box-shadow:
+    0 16px 36px -6px rgba(15, 23, 42, 0.16),
+    0 6px 14px -2px rgba(15, 23, 42, 0.06);
+}
+
+.petup-toast.is-closing {
+  animation: petupToastOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.petup-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.petup-toast--success .petup-toast-icon {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #d1fae5;
+}
+
+.petup-toast--error .petup-toast-icon {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fee2e2;
+}
+
+.petup-toast--warning .petup-toast-icon {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fef3c7;
+}
+
+.petup-toast--info .petup-toast-icon {
+  background: #f0f9ff;
+  color: #0284c7;
+  border: 1px solid #e0f2fe;
+}
+
+.petup-toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.petup-toast-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
+  letter-spacing: -0.005em;
+}
+
+.petup-toast-message {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #475569;
+  word-break: break-word;
+}
+
+.petup-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: -2px -4px 0 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.petup-toast-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+/* Thanh tiến trình tự đóng (tạm dừng khi rê chuột) */
+.petup-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.petup-toast-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  animation: petupToastProgress var(--toast-duration, 4200ms) linear forwards;
+}
+
+.petup-toast:hover .petup-toast-progress-bar {
+  animation-play-state: paused;
+}
+
+.petup-toast--success .petup-toast-progress-bar {
+  background: #10b981;
+}
+
+.petup-toast--error .petup-toast-progress-bar {
+  background: #ef4444;
+}
+
+.petup-toast--warning .petup-toast-progress-bar {
+  background: #f59e0b;
+}
+
+.petup-toast--info .petup-toast-progress-bar {
+  background: #0ea5e9;
+}
+
+@keyframes petupToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, -4px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes petupToastOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.96);
+  }
+}
+
+@keyframes petupToastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .petup-toast-viewport {
+    top: 12px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petup-toast,
+  .petup-toast.is-closing {
+    animation-duration: 0.01ms;
+  }
+}
