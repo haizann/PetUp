@@ -42,9 +42,6 @@ public class PhieuBanGiao {
     @Column(name = "duong_dan_anh")
     private String duongDanAnh;
 
-    @Column(name = "anh_ban_giao_san_pham", length = 500)
-    private String anhBanGiaoSanPham;
-
     @Column(name = "ghi_chu", columnDefinition = "TEXT")
     private String ghiChu;
 }

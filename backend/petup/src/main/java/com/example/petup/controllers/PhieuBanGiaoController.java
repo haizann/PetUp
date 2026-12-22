@@ -166,15 +166,12 @@ public class PhieuBanGiaoController {
                         @AuthenticationPrincipal CustomUserDetails userDetails,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime ngayBanGiaoThucTe,
                         @RequestParam(required = false) String duongDanAnh,
-                        @RequestParam(required = false) String anhBanGiaoSanPham,
                         @RequestParam(required = false) String ghiChu,
                         @RequestBody(required = false) PhieuBanGiaoRequest bodyRequest) {
                 LocalDateTime actualDate = ngayBanGiaoThucTe != null ? ngayBanGiaoThucTe
                                 : (bodyRequest != null ? bodyRequest.getNgayBanGiaoThucTe() : null);
                 String actualPhoto = duongDanAnh != null ? duongDanAnh
                                 : (bodyRequest != null ? bodyRequest.getDuongDanAnh() : null);
-                String actualProductPhoto = anhBanGiaoSanPham != null ? anhBanGiaoSanPham
-                                : (bodyRequest != null ? bodyRequest.getAnhBanGiaoSanPham() : null);
                 String actualNote = ghiChu != null ? ghiChu
                                 : (bodyRequest != null
                                                 ? (bodyRequest.getGhiChuBanGiao() != null
@@ -187,7 +184,6 @@ public class PhieuBanGiaoController {
                                                 userDetails != null ? userDetails.getNguoiDung().getId() : null,
                                                 actualDate,
                                                 actualPhoto,
-                                                actualProductPhoto,
                                                 actualNote)));
         }
 

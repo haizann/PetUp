@@ -3,13 +3,11 @@ import { useAdminData } from '../../contexts/DuLieuQuanTriContext';
 import { useToast } from '../../contexts/ThongBaoContext';
 import {
   Heart,
-  CheckCircle,
   Eye
 } from 'lucide-react';
 import {
   PageHeader,
   SearchFilterBar,
-  StatusBadge,
   Modal,
   Pagination,
   EmptyState,
@@ -22,7 +20,6 @@ const INITIAL_CREATE_FORM = {
   loaiUngHo: 'TIEN',
   soTien: '',
   phuongThuc: 'TIEN_MAT',
-  trangThai: 'DA_XAC_NHAN',
   noiDungUngHo: '',
   ghiChu: ''
 };
@@ -42,11 +39,11 @@ const shortDonationCode = (id) => {
 };
 
 export default function QuanLyQuyenGop() {
-  const { donations, addDonation, confirmDonation, cancelDonation } = useAdminData();
+  const { donations, addDonation } = useAdminData();
   const { showToast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('ALL');
+  const [filterType, setFilterType] = useState('ALL');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
 
@@ -56,10 +53,8 @@ export default function QuanLyQuyenGop() {
   const [createForm, setCreateForm] = useState(INITIAL_CREATE_FORM);
   const [submitting, setSubmitting] = useState(false);
 
-  const totalDonations = donations
-    .filter(d => d.trangThai === 'DA_XAC_NHAN')
-    .reduce((s, d) => s + (d.soTien || 0), 0);
-  const pendingCount = donations.filter(d => d.trangThai === 'CHO_XAC_NHAN' || d.trangThai === 'CHO_XAC_NHAN_UH').length;
+  const totalDonations = donations.reduce((s, d) => s + (d.soTien || 0), 0);
+  const itemDonationCount = donations.filter(d => String(d.loaiHinh || '').toUpperCase().includes('HIEN_VAT')).length;
 
   const filteredDonations = donations.filter(d => {
     const q = searchTerm.trim().toLowerCase();
@@ -70,8 +65,11 @@ export default function QuanLyQuyenGop() {
       d.nguoiUngHo?.toLowerCase().includes(q) ||
       d.maGiaoDich?.toLowerCase().includes(q) ||
       d.soDienThoai?.includes(q);
-    const matchesStatus = filterStatus === 'ALL' || d.trangThai === filterStatus;
-    return matchesSearch && matchesStatus;
+    const isHienVat = String(d.loaiHinh || '').toUpperCase().includes('HIEN_VAT');
+    const matchesType =
+      filterType === 'ALL' ||
+      (filterType === 'HIEN_VAT' ? isHienVat : !isHienVat);
+    return matchesSearch && matchesType;
   });
 
   const totalPages = Math.ceil(filteredDonations.length / pageSize) || 1;
@@ -129,7 +127,6 @@ export default function QuanLyQuyenGop() {
         loaiUngHo: createForm.loaiUngHo,
         soTien: isTien ? soTienNumber : (soTienNumber && soTienNumber > 0 ? soTienNumber : null),
         phuongThuc: createForm.phuongThuc,
-        trangThai: createForm.trangThai,
         noiDungUngHo: noiDungUngHo || null,
         ghiChu: ghiChu || null
       });
@@ -140,38 +137,6 @@ export default function QuanLyQuyenGop() {
         setCurrentPage(1);
       } else {
         showToast('Lỗi: ' + (res?.message || 'Không thể thêm khoản quyên góp'), 'error');
-      }
-    } catch (err) {
-      showToast('Lỗi kết nối: ' + err.message, 'error');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleConfirmDonation = async (id) => {
-    setSubmitting(true);
-    try {
-      const res = await confirmDonation(id);
-      if (res?.success !== false) {
-        showToast('Đã xác nhận khoản ủng hộ!', 'success');
-      } else {
-        showToast('Lỗi: ' + (res?.message || 'Không thể xác nhận'), 'error');
-      }
-    } catch (err) {
-      showToast('Lỗi kết nối: ' + err.message, 'error');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleCancelDonation = async (id) => {
-    setSubmitting(true);
-    try {
-      const res = await cancelDonation(id);
-      if (res?.success !== false) {
-        showToast('Đã hủy khoản ủng hộ!', 'success');
-      } else {
-        showToast('Lỗi: ' + (res?.message || 'Không thể hủy'), 'error');
       }
     } catch (err) {
       showToast('Lỗi kết nối: ' + err.message, 'error');
@@ -195,29 +160,28 @@ export default function QuanLyQuyenGop() {
           <p className="text-2xl font-semibold text-zinc-950 tracking-tight tabular-nums mt-2">{formatCurrency(totalDonations)}</p>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <p className="text-[13px] font-medium text-zinc-500">Số lượt ủng hộ</p>
+          <p className="text-[13px] font-medium text-zinc-500">Tổng lượt ủng hộ</p>
           <p className="text-2xl font-semibold text-zinc-950 tracking-tight tabular-nums mt-2">{donations.length} lượt</p>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <p className="text-[13px] font-medium text-zinc-500">Chờ đối soát</p>
-          <p className="text-2xl font-semibold text-zinc-950 tracking-tight tabular-nums mt-2">{pendingCount} khoản</p>
+          <p className="text-[13px] font-medium text-zinc-500">Ủng hộ hiện vật</p>
+          <p className="text-2xl font-semibold text-zinc-950 tracking-tight tabular-nums mt-2">{itemDonationCount} lượt</p>
         </div>
       </div>
 
       <SearchFilterBar
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}
-        searchPlaceholder="Tìm theo người ủng hộ, mã giao dịch, SĐT..."
+        searchPlaceholder="Tìm theo người ủng hộ, phương thức, SĐT..."
       >
         <select
-          value={filterStatus}
-          onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
+          value={filterType}
+          onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }}
           className="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         >
-          <option value="ALL">Tất cả trạng thái</option>
-          <option value="DA_XAC_NHAN">Đã xác nhận</option>
-          <option value="CHO_XAC_NHAN">Chờ đối soát</option>
-          <option value="DA_HUY">Đã hủy</option>
+          <option value="ALL">Tất cả loại hình</option>
+          <option value="TIEN">Ủng hộ tiền</option>
+          <option value="HIEN_VAT">Ủng hộ hiện vật</option>
         </select>
       </SearchFilterBar>
 
@@ -235,10 +199,9 @@ export default function QuanLyQuyenGop() {
                   <th className="px-4 py-3.5">Mã</th>
                   <th className="px-4 py-3.5">Người ủng hộ</th>
                   <th className="px-4 py-3.5">Số tiền</th>
-                  <th className="px-4 py-3.5">Mã GD</th>
+                  <th className="px-4 py-3.5">Phương thức</th>
                   <th className="px-4 py-3.5">Lời nhắn</th>
                   <th className="px-4 py-3.5">Thời gian</th>
-                  <th className="px-4 py-3.5">Trạng thái</th>
                   <th className="px-4 py-3.5 text-right">Thao tác</th>
                 </tr>
               </thead>
@@ -264,15 +227,12 @@ export default function QuanLyQuyenGop() {
                         {PAYMENT_METHOD_LABELS[d.maGiaoDich] || d.maGiaoDich || 'Tiền mặt'}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 max-w-[180px]">
+                    <td className="px-4 py-3.5 max-w-[220px]">
                       <div className="text-slate-600 truncate" title={d.loiNhan}>
                         {d.loiNhan || '—'}
                       </div>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">{d.ngayUngHo}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <StatusBadge status={d.trangThai} />
-                    </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
@@ -282,16 +242,6 @@ export default function QuanLyQuyenGop() {
                           <Eye className="w-3.5 h-3.5" />
                           <span>Chi tiết</span>
                         </button>
-                        {d.trangThai !== 'DA_XAC_NHAN' && (
-                          <button
-                            onClick={() => handleConfirmDonation(d.id)}
-                            disabled={submitting}
-                            className="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-lg transition disabled:opacity-50"
-                            title="Xác nhận"
-                          >
-                            <CheckCircle className="w-4 h-4" />
-                          </button>
-                        )}
                       </div>
                     </td>
                   </tr>
@@ -325,7 +275,9 @@ export default function QuanLyQuyenGop() {
                   {selectedDonation.soTien > 0 ? formatCurrency(selectedDonation.soTien) : 'Quyên góp hiện vật'}
                 </h3>
               </div>
-              <StatusBadge status={selectedDonation.trangThai} />
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200">
+                {String(selectedDonation.loaiHinh || '').toUpperCase().includes('HIEN_VAT') ? 'Hiện vật' : 'Tiền mặt / CK'}
+              </span>
             </div>
 
             <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-slate-700 border border-slate-200/60">
@@ -339,7 +291,7 @@ export default function QuanLyQuyenGop() {
               </div>
               {selectedDonation.tenNguoiXacNhan && (
                 <div>
-                  <span>Người xác nhận: <strong>{selectedDonation.tenNguoiXacNhan}</strong></span>
+                  <span>Người ghi nhận: <strong>{selectedDonation.tenNguoiXacNhan}</strong></span>
                 </div>
               )}
             </div>
@@ -362,23 +314,7 @@ export default function QuanLyQuyenGop() {
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-              {selectedDonation.trangThai !== 'DA_XAC_NHAN' ? (
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => {
-                    handleConfirmDonation(selectedDonation.id);
-                    setIsDetailModalOpen(false);
-                  }}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold rounded-lg shadow-xs transition"
-                >
-                  {submitting ? 'Đang xử lý...' : 'Xác nhận ủng hộ'}
-                </button>
-              ) : (
-                <span className="text-xs text-emerald-700 font-bold">Đã xác nhận</span>
-              )}
-
+            <div className="flex justify-end pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setIsDetailModalOpen(false)}
@@ -466,40 +402,24 @@ export default function QuanLyQuyenGop() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                {createForm.loaiUngHo === 'TIEN' ? (
-                  <>Số tiền (VNĐ) <span className="text-rose-600">*</span></>
-                ) : (
-                  'Giá trị ước tính (VNĐ)'
-                )}
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="1000"
-                value={createForm.soTien}
-                onChange={(e) => setCreateForm((prev) => ({ ...prev, soTien: e.target.value }))}
-                placeholder="Nhập số tiền"
-                required={createForm.loaiUngHo === 'TIEN'}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Trạng thái ghi nhận
-              </label>
-              <select
-                value={createForm.trangThai}
-                onChange={(e) => setCreateForm((prev) => ({ ...prev, trangThai: e.target.value }))}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              >
-                <option value="DA_XAC_NHAN">Đã xác nhận</option>
-                <option value="CHO_XAC_NHAN">Chờ đối soát</option>
-              </select>
-            </div>
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">
+              {createForm.loaiUngHo === 'TIEN' ? (
+                <>Số tiền (VNĐ) <span className="text-rose-600">*</span></>
+              ) : (
+                'Giá trị ước tính (VNĐ)'
+              )}
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              value={createForm.soTien}
+              onChange={(e) => setCreateForm((prev) => ({ ...prev, soTien: e.target.value }))}
+              placeholder="Nhập số tiền"
+              required={createForm.loaiUngHo === 'TIEN'}
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+            />
           </div>
 
           <div>

@@ -125,14 +125,6 @@ public class NguoiDung {
     @Builder.Default
     private List<DonUngHo> donUngHos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "nguoiDung", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @Builder.Default
-    private List<CuocTroChuyen> cuocTroChuyens = new ArrayList<>();
-
-    @OneToMany(mappedBy = "nguoiGui", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @Builder.Default
-    private List<TinNhan> tinNhans = new ArrayList<>();
-
     @OneToMany(mappedBy = "nhanVien", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @Builder.Default
     private List<PhieuNhap> phieuNhaps = new ArrayList<>();
@@ -140,8 +132,4 @@ public class NguoiDung {
     @OneToMany(mappedBy = "bacSi", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @Builder.Default
     private List<HoSoYTe> hoSoYTes = new ArrayList<>();
-
-    @OneToMany(mappedBy = "nguoiDung", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @Builder.Default
-    private List<CuocTroChuyenAi> cuocTroChuyenAis = new ArrayList<>();
 }

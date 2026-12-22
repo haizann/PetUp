@@ -161,6 +161,7 @@ export default function QuanLyKhoHang() {
     const movements = [];
 
     for (const imp of imports) {
+      if (imp.trangThai !== 'DA_HOAN_THANH') continue;
       for (const ct of imp.chiTiet || []) {
         if (String(ct.sanPhamId) === String(historyProduct.id)) {
           movements.push({

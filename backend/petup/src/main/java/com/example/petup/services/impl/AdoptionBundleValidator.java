@@ -58,9 +58,7 @@ public class AdoptionBundleValidator {
                     "Thú cưng của đơn nhận nuôi này đã được bàn giao, không thể tạo đơn mua kèm mới.");
         }
 
-        ThuCung thuCung = hoSo.getThuCung() != null
-                ? hoSo.getThuCung()
-                : (hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null);
+        ThuCung thuCung = hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null;
 
         if (thuCung == null || thuCung.getNgayXoa() != null) {
             throw new BadRequestException("Không tìm thấy thông tin thú cưng hợp lệ của đơn nhận nuôi.");

@@ -398,10 +398,15 @@ public class BusinessRulesTest {
                 .loai("Mèo")
                 .trangThai(TrangThaiThuCung.DA_DUOC_NHAN_NUOI)
                 .build();
+        BaiDangNhanNuoi adoptedPost = BaiDangNhanNuoi.builder()
+                .id(UUID.randomUUID())
+                .thuCung(adoptedPet)
+                .trangThai(false)
+                .build();
         HoSoNhanNuoi handedOverApp = HoSoNhanNuoi.builder()
                 .id(appGuid)
                 .nguoiDung(activeUser)
-                .thuCung(adoptedPet)
+                .baiDang(adoptedPost)
                 .trangThai(TrangThaiNhanNuoi.DA_BAN_GIAO)
                 .build();
 
@@ -496,7 +501,7 @@ public class BusinessRulesTest {
     // & Tính đúng giá vốn bình quân gia quyền
     // =========================================================================
     @Test
-    @DisplayName("Quy tắc 11: Không thể hủy phiếu nhập đã hoàn thành để bảo toàn lịch sử tồn kho")
+    @DisplayName("Quy tắc 11: Không thể xóa hoặc hoàn thành lại phiếu nhập đã hoàn thành để bảo toàn lịch sử tồn kho")
     void testCannotCancelCompletedStockReceipt() {
         UUID receiptId = UUID.randomUUID();
         PhieuNhap completedReceipt = PhieuNhap.builder()
@@ -507,9 +512,81 @@ public class BusinessRulesTest {
         when(phieuNhapRepository.findById(receiptId)).thenReturn(Optional.of(completedReceipt));
 
         BadRequestException ex = assertThrows(BadRequestException.class, () -> {
-            phieuNhapService.huy(receiptId);
+            phieuNhapService.xoa(receiptId);
         });
-        assertTrue(ex.getMessage().contains("Không thể hủy phiếu nhập đã hoàn thành"));
+        assertTrue(ex.getMessage().contains("Không thể xóa phiếu nhập đã hoàn thành"));
+
+        BadRequestException ex2 = assertThrows(BadRequestException.class, () -> {
+            phieuNhapService.hoanThanh(receiptId);
+        });
+        assertTrue(ex2.getMessage().contains("đã hoàn thành"));
+    }
+
+    @Test
+    @DisplayName("Quy tắc 11c: Lưu phiếu nhập ở trạng thái BAN_NHAP không làm thay đổi tồn kho/giá vốn sản phẩm cho đến khi xác nhận hoàn thành")
+    void testDraftImportDoesNotMutateProductUntilCompleted() {
+        UUID prodId = UUID.randomUUID();
+        SanPham existingProduct = SanPham.builder()
+                .id(prodId)
+                .tenSanPham("Cát vệ sinh mèo")
+                .soLuongTon(20)
+                .giaVon(new BigDecimal("100000.00"))
+                .giaBan(new BigDecimal("150000.00"))
+                .trangThai(TrangThaiSanPham.DANG_BAN)
+                .build();
+
+        UUID supplierId = UUID.randomUUID();
+        com.example.petup.entities.NhaCungCap supplier = com.example.petup.entities.NhaCungCap.builder()
+                .id(supplierId)
+                .tenNhaCungCap("NCC Cát Mèo")
+                .trangThai(true)
+                .build();
+
+        UUID draftId = UUID.randomUUID();
+        java.util.List<PhieuNhap> savedReceipts = new java.util.ArrayList<>();
+        java.util.List<ChiTietPhieuNhap> savedDetails = new java.util.ArrayList<>();
+
+        when(nguoiDungRepository.findById(userId)).thenReturn(Optional.of(activeUser));
+        when(nhaCungCapRepository.findById(supplierId)).thenReturn(Optional.of(supplier));
+        when(sanPhamRepository.findById(prodId)).thenReturn(Optional.of(existingProduct));
+        when(phieuNhapRepository.save(any(PhieuNhap.class))).thenAnswer(inv -> {
+            PhieuNhap p = inv.getArgument(0);
+            if (p.getId() == null)
+                p.setId(draftId);
+            savedReceipts.clear();
+            savedReceipts.add(p);
+            return p;
+        });
+        when(chiTietRepository.save(any(ChiTietPhieuNhap.class))).thenAnswer(inv -> {
+            ChiTietPhieuNhap ct = inv.getArgument(0);
+            savedDetails.add(ct);
+            return ct;
+        });
+        when(chiTietRepository.findByPhieuNhapId(draftId)).thenAnswer(inv -> savedDetails);
+
+        com.example.petup.dtos.request.PhieuNhapRequest req = new com.example.petup.dtos.request.PhieuNhapRequest();
+        req.setNhaCungCapId(supplierId);
+        req.setTrangThai(TrangThaiPhieuNhap.BAN_NHAP);
+        com.example.petup.dtos.request.PhieuNhapRequest.ChiTietPhieuNhapRequest item = new com.example.petup.dtos.request.PhieuNhapRequest.ChiTietPhieuNhapRequest();
+        item.setSanPhamId(prodId);
+        item.setSoLuong(10);
+        item.setDonGiaNhap(new BigDecimal("120000"));
+        req.setChiTietPhieuNhaps(List.of(item));
+
+        var draftResp = phieuNhapService.tao(userId, req);
+        assertEquals(TrangThaiPhieuNhap.BAN_NHAP, draftResp.getTrangThai());
+        // Chưa thay đổi gì ở sản phẩm
+        assertEquals(20, existingProduct.getSoLuongTon());
+        assertEquals(new BigDecimal("100000.00"), existingProduct.getGiaVon());
+        verify(sanPhamRepository, never()).save(any(SanPham.class));
+
+        // Khi xác nhận hoàn thành bản nháp -> mới cập nhật tồn kho & giá vốn bình quân
+        when(phieuNhapRepository.findById(draftId)).thenReturn(Optional.of(savedReceipts.get(0)));
+        var completedResp = phieuNhapService.hoanThanh(draftId);
+        assertEquals(TrangThaiPhieuNhap.DA_HOAN_THANH, completedResp.getTrangThai());
+        assertEquals(30, existingProduct.getSoLuongTon());
+        assertEquals(new BigDecimal("106666.67"), existingProduct.getGiaVon());
+        assertEquals(new BigDecimal("150000.00"), existingProduct.getGiaBan());
     }
 
     @Test
@@ -559,29 +636,10 @@ public class BusinessRulesTest {
     }
 
     // =========================================================================
-    // 12. QUY TẮC ỦNG HỘ: Không thể xác nhận khoản ủng hộ đã được xác nhận thành
-    // công
+    // 12. QUY TẮC ỦNG HỘ: Ủng hộ bằng tiền phải có số tiền lớn hơn 0
     // =========================================================================
     @Test
-    @DisplayName("Quy tắc 12: Chặn xác nhận trùng khoản ủng hộ đã được duyệt trước đó")
-    void testCannotConfirmAlreadyConfirmedDonation() {
-        UUID donationId = UUID.randomUUID();
-        DonUngHo confirmedDonation = DonUngHo.builder()
-                .id(donationId)
-                .soTien(BigDecimal.valueOf(500000))
-                .trangThai(TrangThaiUngHo.DA_XAC_NHAN)
-                .build();
-
-        when(donUngHoRepository.findById(donationId)).thenReturn(Optional.of(confirmedDonation));
-
-        BadRequestException ex = assertThrows(BadRequestException.class, () -> {
-            donUngHoService.xacNhan(donationId, userId, "Xác nhận lại");
-        });
-        assertTrue(ex.getMessage().contains("đã được xác nhận thành công trước đó"));
-    }
-
-    @Test
-    @DisplayName("Quy tắc 13: Ủng hộ bằng tiền phải có số tiền lớn hơn 0")
+    @DisplayName("Quy tắc 12: Ủng hộ bằng tiền phải có số tiền lớn hơn 0")
     void testCashDonationRequiresPositiveAmount() {
         DonUngHoRequest req = new DonUngHoRequest();
         req.setLoaiUngHo("TIEN_MAT");

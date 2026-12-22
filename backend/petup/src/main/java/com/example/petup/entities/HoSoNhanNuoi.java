@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "ho_so_nhan_nuoi", indexes = {
-        @Index(name = "idx_ho_so_nguoi_dung_thu_cung", columnList = "nguoi_dung_id, thu_cung_id")
+        @Index(name = "idx_ho_so_nguoi_dung_bai_dang", columnList = "nguoi_dung_id, bai_dang_id")
 })
 @Getter
 @Setter
@@ -29,13 +29,9 @@ public class HoSoNhanNuoi {
     @JoinColumn(name = "nguoi_dung_id", nullable = false)
     private NguoiDung nguoiDung;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bai_dang_id")
-    private BaiDangNhanNuoi baiDang;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "thu_cung_id", nullable = false)
-    private ThuCung thuCung;
+    @JoinColumn(name = "bai_dang_id", nullable = false)
+    private BaiDangNhanNuoi baiDang;
 
     @Column(name = "ly_do", columnDefinition = "TEXT")
     private String lyDo;

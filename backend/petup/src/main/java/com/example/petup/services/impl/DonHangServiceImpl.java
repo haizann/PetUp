@@ -114,11 +114,13 @@ public class DonHangServiceImpl implements DonHangService {
             throw new BadRequestException("Vui lòng nhập địa chỉ giao hàng");
         }
 
-        // Thanh toán qua ngân hàng (VN_PAY / NCB): bắt buộc hoàn tất xác thực thanh toán trước khi tạo đơn
+        // Thanh toán qua ngân hàng (VN_PAY / NCB): bắt buộc hoàn tất xác thực thanh
+        // toán trước khi tạo đơn
         boolean isBankPayment = request.getPhuongThucThanhToan() == PhuongThucThanhToan.VN_PAY;
         if (isBankPayment) {
             if (request.getNcbPayment() == null) {
-                throw new BadRequestException("Đơn hàng thanh toán ngân hàng chỉ được tạo sau khi hoàn tất thanh toán NCB.");
+                throw new BadRequestException(
+                        "Đơn hàng thanh toán ngân hàng chỉ được tạo sau khi hoàn tất thanh toán NCB.");
             }
             validateNcbPayment(request.getNcbPayment());
         }
@@ -133,14 +135,14 @@ public class DonHangServiceImpl implements DonHangService {
                 .hoSoNhanNuoi(null)
                 .ngayDat(LocalDateTime.now())
                 .phuongThucThanhToan(request.getPhuongThucThanhToan())
-                .trangThaiThanhToan(isBankPayment ? TrangThaiThanhToan.DA_THANH_TOAN : TrangThaiThanhToan.CHUA_THANH_TOAN)
+                .trangThaiThanhToan(
+                        isBankPayment ? TrangThaiThanhToan.DA_THANH_TOAN : TrangThaiThanhToan.CHUA_THANH_TOAN)
                 .thoiGianThanhToan(isBankPayment ? LocalDateTime.now() : null)
                 .phuongThucNhan(PhuongThucNhan.GIAO_HANG_TAN_NOI)
                 .loaiDonHang(LoaiDonHang.DON_LE)
                 .diaChiGiaoHang(finalAddress)
                 .trangThai(TrangThaiDonHang.CHO_XAC_NHAN)
                 .ghiChu(finalNote)
-                .khachDaChuyenKhoan(isBankPayment)
                 .build();
 
         DonHang saved = donHangRepository.save(donHang);
@@ -178,11 +180,13 @@ public class DonHangServiceImpl implements DonHangService {
             throw new BadRequestException("Vui lòng chọn ít nhất một sản phẩm để mua kèm thú cưng");
         }
 
-        // Thanh toán qua ngân hàng (VN_PAY / NCB): bắt buộc hoàn tất xác thực thanh toán trước khi tạo đơn
+        // Thanh toán qua ngân hàng (VN_PAY / NCB): bắt buộc hoàn tất xác thực thanh
+        // toán trước khi tạo đơn
         boolean isBankPayment = request.getPhuongThucThanhToan() == PhuongThucThanhToan.VN_PAY;
         if (isBankPayment) {
             if (request.getNcbPayment() == null) {
-                throw new BadRequestException("Đơn mua kèm thanh toán ngân hàng chỉ được tạo sau khi hoàn tất thanh toán NCB.");
+                throw new BadRequestException(
+                        "Đơn mua kèm thanh toán ngân hàng chỉ được tạo sau khi hoàn tất thanh toán NCB.");
             }
             validateNcbPayment(request.getNcbPayment());
         }
@@ -199,14 +203,14 @@ public class DonHangServiceImpl implements DonHangService {
                 .hoSoNhanNuoi(linkedHoSo)
                 .ngayDat(LocalDateTime.now())
                 .phuongThucThanhToan(request.getPhuongThucThanhToan())
-                .trangThaiThanhToan(isBankPayment ? TrangThaiThanhToan.DA_THANH_TOAN : TrangThaiThanhToan.CHUA_THANH_TOAN)
+                .trangThaiThanhToan(
+                        isBankPayment ? TrangThaiThanhToan.DA_THANH_TOAN : TrangThaiThanhToan.CHUA_THANH_TOAN)
                 .thoiGianThanhToan(isBankPayment ? LocalDateTime.now() : null)
                 .phuongThucNhan(PhuongThucNhan.NHAN_TAI_CUA_HANG)
                 .loaiDonHang(LoaiDonHang.MUA_KEM_NHAN_NUOI)
                 .diaChiGiaoHang(STORE_PICKUP_ADDRESS)
                 .trangThai(TrangThaiDonHang.CHO_XAC_NHAN)
                 .ghiChu(finalNote)
-                .khachDaChuyenKhoan(isBankPayment)
                 .build();
 
         DonHang saved = donHangRepository.save(donHang);
@@ -325,7 +329,8 @@ public class DonHangServiceImpl implements DonHangService {
                 String trimmed = keyword.trim();
                 String pattern = "%" + trimmed.toLowerCase() + "%";
                 Join<DonHang, HoSoNhanNuoi> hoSoJoin = root.join("hoSoNhanNuoi", JoinType.LEFT);
-                Join<HoSoNhanNuoi, ThuCung> thuCungJoin = hoSoJoin.join("thuCung", JoinType.LEFT);
+                Join<HoSoNhanNuoi, BaiDangNhanNuoi> baiDangJoin = hoSoJoin.join("baiDang", JoinType.LEFT);
+                Join<BaiDangNhanNuoi, ThuCung> thuCungJoin = baiDangJoin.join("thuCung", JoinType.LEFT);
 
                 var chiTietSub = query.subquery(UUID.class);
                 var chiTietRoot = chiTietSub.from(ChiTietDonHang.class);
@@ -393,11 +398,6 @@ public class DonHangServiceImpl implements DonHangService {
             throw new BadRequestException("Đơn hàng này không sử dụng phương thức thanh toán chuyển khoản ngân hàng");
         }
 
-        donHang.setKhachDaChuyenKhoan(true);
-        if (request != null && request.getAnhMinhChungThanhToan() != null
-                && !request.getAnhMinhChungThanhToan().isBlank()) {
-            donHang.setAnhMinhChungThanhToan(request.getAnhMinhChungThanhToan().trim());
-        }
         if (request != null && request.getGhiChuThanhToan() != null && !request.getGhiChuThanhToan().isBlank()) {
             String prev = donHang.getGhiChu() != null && !donHang.getGhiChu().isBlank()
                     ? donHang.getGhiChu() + " | "
@@ -427,7 +427,6 @@ public class DonHangServiceImpl implements DonHangService {
         donHang.setPhuongThucThanhToan(PhuongThucThanhToan.VN_PAY);
         donHang.setTrangThaiThanhToan(TrangThaiThanhToan.DA_THANH_TOAN);
         donHang.setThoiGianThanhToan(LocalDateTime.now());
-        donHang.setKhachDaChuyenKhoan(true);
 
         String prevNote = donHang.getGhiChu() != null && !donHang.getGhiChu().isBlank()
                 ? donHang.getGhiChu() + " | "
@@ -532,7 +531,8 @@ public class DonHangServiceImpl implements DonHangService {
     }
 
     private boolean isWaitingCustomerDecision(DonHang donHang) {
-        if (donHang == null) return false;
+        if (donHang == null)
+            return false;
         HoSoNhanNuoi hs = donHang.getHoSoNhanNuoi();
         return hs != null
                 && hs.getTrangThai() == TrangThaiNhanNuoi.DA_HUY
@@ -626,7 +626,6 @@ public class DonHangServiceImpl implements DonHangService {
         donHang.setTrangThaiThanhToan(trangThaiThanhToan);
         if (trangThaiThanhToan == TrangThaiThanhToan.DA_THANH_TOAN) {
             donHang.setThoiGianThanhToan(LocalDateTime.now());
-            donHang.setKhachDaChuyenKhoan(true);
         } else if (trangThaiThanhToan == TrangThaiThanhToan.CHUA_THANH_TOAN) {
             donHang.setThoiGianThanhToan(null);
         }

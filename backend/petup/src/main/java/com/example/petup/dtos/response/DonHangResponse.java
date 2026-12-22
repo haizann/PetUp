@@ -55,8 +55,6 @@ public class DonHangResponse {
 
     // Thông tin thanh toán ngân hàng
     private LocalDateTime thoiGianThanhToan;
-    private Boolean khachDaChuyenKhoan;
-    private String anhMinhChungThanhToan;
     private String anhMinhChungGiaoHang;
     private BankTransferInfo thongTinChuyenKhoan;
 

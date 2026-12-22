@@ -845,32 +845,6 @@ export const apiClient = {
     }
   },
 
-  async confirmDonation(id, ghiChu = '') {
-    try {
-      const res = await fetch(`${API_BASE_URL}/don-ung-ho/${id}/xac-nhan?ghiChu=${encodeURIComponent(ghiChu)}`, {
-        method: 'PATCH',
-        headers: getHeaders(),
-      });
-      const json = await handleResponse(res);
-      return { success: true, data: json.data };
-    } catch (e) {
-      return { success: false, message: e.message };
-    }
-  },
-
-  async cancelDonation(id, ghiChu = '') {
-    try {
-      const res = await fetch(`${API_BASE_URL}/don-ung-ho/${id}/huy?ghiChu=${encodeURIComponent(ghiChu)}`, {
-        method: 'PATCH',
-        headers: getHeaders(),
-      });
-      const json = await handleResponse(res);
-      return { success: true, data: json.data };
-    } catch (e) {
-      return { success: false, message: e.message };
-    }
-  },
-
   // ==========================================
   // 🩺 Y TẾ & BÁC SĨ THÚ Y
   // ==========================================
@@ -1264,10 +1238,37 @@ export const apiClient = {
     }
   },
 
+  async capNhatPhieuNhap(id, data) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/phieu-nhap/${id}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify(data),
+      });
+      const json = await handleResponse(res);
+      return { success: true, data: json.data };
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
   async hoanThanhPhieuNhap(id) {
     try {
       const res = await fetch(`${API_BASE_URL}/phieu-nhap/${id}/hoan-thanh`, {
         method: 'PATCH',
+        headers: getHeaders(),
+      });
+      const json = await handleResponse(res);
+      return { success: true, data: json.data };
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async xoaPhieuNhap(id) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/phieu-nhap/${id}`, {
+        method: 'DELETE',
         headers: getHeaders(),
       });
       const json = await handleResponse(res);
@@ -2241,8 +2242,6 @@ export const {
   danhGiaBaoCao,
   getDonations,
   createDonationByManager,
-  confirmDonation,
-  cancelDonation,
   getMedicalRecords,
   getMedicalRecordsByPet,
   createMedicalRecord,
@@ -2273,7 +2272,9 @@ export const {
   deleteSupplier,
   getPhieuNhap,
   taoPhieuNhap,
+  capNhatPhieuNhap,
   hoanThanhPhieuNhap,
+  xoaPhieuNhap,
   getOrders,
   updateOrderStatus,
   updateOrderPayment,

@@ -511,11 +511,6 @@ export default function QuanLyDonHang() {
                           <div className={`text-[10px] ${isPriority ? 'font-semibold text-slate-700' : 'text-slate-500'}`}>
                             {PAYMENT_METHOD_LABELS[o.phuongThucThanhToan] || o.phuongThucThanhToan}
                           </div>
-                          {o.khachDaChuyenKhoan && o.trangThaiThanhToan === 'CHUA_THANH_TOAN' && (
-                            <span className="inline-block px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">
-                              Khách đã báo CK
-                            </span>
-                          )}
                         </div>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
@@ -869,35 +864,6 @@ export default function QuanLyDonHang() {
                     </div>
                   </div>
                 </div>
-
-                {selectedOrder.anhMinhChungThanhToan && (
-                  <div className="p-3 rounded-xl bg-white border border-emerald-200 flex items-center gap-3">
-                    <a
-                      href={selectedOrder.anhMinhChungThanhToan}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-shrink-0"
-                      title="Nhấn để xem ảnh biên lai gốc"
-                    >
-                      <img
-                        src={selectedOrder.anhMinhChungThanhToan}
-                        alt="Biên lai chuyển khoản"
-                        className="w-16 h-16 rounded-lg object-cover border border-slate-200 hover:opacity-90"
-                      />
-                    </a>
-                    <div className="space-y-0.5">
-                      <strong className="text-slate-800 block">Ảnh biên lai chuyển khoản của khách</strong>
-                      <a
-                        href={selectedOrder.anhMinhChungThanhToan}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-emerald-700 font-semibold hover:underline"
-                      >
-                        Mở ảnh kích thước đầy đủ
-                      </a>
-                    </div>
-                  </div>
-                )}
 
                 {selectedOrder.anhMinhChungGiaoHang && (
                   <div className="p-3 rounded-xl bg-white border border-teal-200 flex items-center gap-3">

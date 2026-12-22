@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   PawPrint,
@@ -29,8 +29,18 @@ export default function TrangQuenMatKhau() {
   const [showPass, setShowPass] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [error, setError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const handleRequestCode = async (e) => {
     e.preventDefault();
@@ -46,9 +56,10 @@ export default function TrangQuenMatKhau() {
       if (res.success) {
         setInfoMessage(res.message);
         setStep(2);
-        showToast('Đã ghi nhận yêu cầu khôi phục mật khẩu', 'success');
+        setResendCooldown(60);
+        showToast('Đã gửi mã xác nhận về email của bạn', 'success');
       } else {
-        const msg = res.message || 'Không thể gửi yêu cầu khôi phục mật khẩu.';
+        const msg = res.message || 'Không thể gửi mã xác nhận về email.';
         setError(msg);
         showToast(msg, 'error');
       }
@@ -58,6 +69,30 @@ export default function TrangQuenMatKhau() {
       showToast(msg, 'error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    if (resendCooldown > 0 || resending || !identifier.trim()) return;
+    setError('');
+    setResending(true);
+    try {
+      const res = await apiClient.forgotPassword(identifier.trim());
+      if (res.success) {
+        setInfoMessage(res.message);
+        setResendCooldown(60);
+        showToast('Đã gửi lại mã xác nhận về email', 'success');
+      } else {
+        const msg = res.message || 'Không thể gửi lại mã xác nhận.';
+        setError(msg);
+        showToast(msg, 'error');
+      }
+    } catch (err) {
+      const msg = err.message || 'Lỗi kết nối máy chủ.';
+      setError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -204,14 +239,28 @@ export default function TrangQuenMatKhau() {
             ) : (
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-800 mb-1">
-                    Mã xác nhận (6 chữ số) <span className="text-red-500">*</span>
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Mã xác nhận (6 chữ số) <span className="text-red-500">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleResendCode}
+                      disabled={resendCooldown > 0 || resending}
+                      className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 transition"
+                    >
+                      {resending
+                        ? 'Đang gửi lại...'
+                        : resendCooldown > 0
+                          ? `Gửi lại mã (${resendCooldown}s)`
+                          : 'Gửi lại mã'}
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={maXacNhan}
-                    onChange={(e) => { setMaXacNhan(e.target.value); setError(''); }}
-                    placeholder="Nhập mã xác nhận"
+                    onChange={(e) => { setMaXacNhan(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
+                    placeholder="Nhập mã xác nhận 6 chữ số từ email"
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm tracking-widest font-mono focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
                   />
                 </div>

@@ -3,7 +3,6 @@ package com.example.petup.services;
 import com.example.petup.dtos.request.DonUngHoRequest;
 import com.example.petup.dtos.request.NcbPaymentRequest;
 import com.example.petup.dtos.response.DonUngHoResponse;
-import com.example.petup.enums.TrangThaiUngHo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -17,9 +16,6 @@ public interface DonUngHoService {
     List<DonUngHoResponse> getCongKhai();
     List<DonUngHoResponse> getByNguoiDung(UUID nguoiDungId);
     List<DonUngHoResponse> getAll();
-    Page<DonUngHoResponse> filter(String keyword, TrangThaiUngHo trangThai, String loaiUngHo, Pageable pageable);
-    List<DonUngHoResponse> getByTrangThai(TrangThaiUngHo trangThai);
+    Page<DonUngHoResponse> filter(String keyword, String loaiUngHo, Pageable pageable);
     DonUngHoResponse getById(UUID id);
-    DonUngHoResponse xacNhan(UUID id, UUID nguoiXacNhanId, String ghiChu);
-    DonUngHoResponse huy(UUID id, UUID nguoiXacNhanId, String ghiChu);
 }

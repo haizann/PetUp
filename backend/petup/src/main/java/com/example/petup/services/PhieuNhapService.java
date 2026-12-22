@@ -12,8 +12,9 @@ import java.util.UUID;
 
 public interface PhieuNhapService {
     PhieuNhapResponse tao(UUID nhanVienId, PhieuNhapRequest request);
+    PhieuNhapResponse capNhat(UUID id, PhieuNhapRequest request);
     PhieuNhapResponse hoanThanh(UUID id);
-    PhieuNhapResponse huy(UUID id);
+    void xoa(UUID id);
     PhieuNhapResponse getById(UUID id);
     List<PhieuNhapResponse> getAll();
     List<String> getDistinctNhaCungCap();

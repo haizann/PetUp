@@ -72,8 +72,7 @@ export default function BangDieuKhien() {
   const totalOrders = orders.length;
   const validOrders = orders.filter((o) => o.trangThai !== 'DA_HUY');
   const totalRevenue = validOrders.reduce((sum, o) => sum + (o.tongTien || 0), 0);
-  const confirmedDonations = donations.filter((d) => d.trangThai === 'DA_XAC_NHAN');
-  const totalDonations = confirmedDonations.reduce((sum, d) => sum + (d.soTien || 0), 0);
+  const totalDonations = donations.reduce((sum, d) => sum + (d.soTien || 0), 0);
 
   // 3. Danh sách gần đây
   const recentOrders = [...orders].slice(0, 5);
@@ -128,7 +127,7 @@ export default function BangDieuKhien() {
         <StatCard
           title="Quỹ quyên góp"
           value={formatCurrency(totalDonations)}
-          subtext={`${confirmedDonations.length} lượt đã xác nhận`}
+          subtext={`${donations.length} lượt quyên góp`}
           icon={Heart}
         />
         <StatCard

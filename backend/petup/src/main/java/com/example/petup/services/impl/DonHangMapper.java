@@ -109,8 +109,7 @@ public class DonHangMapper {
         String trangThaiHoSoNhanNuoi = null;
         if (hs != null) {
             trangThaiHoSoNhanNuoi = hs.getTrangThai() != null ? hs.getTrangThai().name() : null;
-            tc = hs.getThuCung() != null ? hs.getThuCung()
-                    : (hs.getBaiDang() != null ? hs.getBaiDang().getThuCung() : null);
+            tc = hs.getBaiDang() != null ? hs.getBaiDang().getThuCung() : null;
             Optional<PhieuBanGiao> pbg = phieuBanGiaoRepository.findByHoSoNhanNuoiId(hs.getId());
             if (pbg.isPresent()) {
                 ngayHen = pbg.get().getNgayHen();
@@ -170,8 +169,6 @@ public class DonHangMapper {
                 .trangThai(d.getTrangThai())
                 .ghiChu(d.getGhiChu())
                 .thoiGianThanhToan(d.getThoiGianThanhToan())
-                .khachDaChuyenKhoan(Boolean.TRUE.equals(d.getKhachDaChuyenKhoan()))
-                .anhMinhChungThanhToan(d.getAnhMinhChungThanhToan())
                 .anhMinhChungGiaoHang(d.getAnhMinhChungGiaoHang())
                 .thongTinChuyenKhoan(isBankMethod ? buildBankTransferInfo(d) : null)
                 .chiTietDonHangs(chiTietResponses)

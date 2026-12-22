@@ -56,7 +56,7 @@ public class HoSoYTe {
         }
     }
 
-    @Column(name = "duong_dan_anh")
+    @Column(name = "duong_dan_anh", columnDefinition = "TEXT")
     private String duongDanAnh;
 
     @Column(name = "ghi_chu", columnDefinition = "TEXT")

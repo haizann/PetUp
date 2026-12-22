@@ -58,21 +58,70 @@ public class PhieuNhapServiceImpl implements PhieuNhapService {
             throw new BadRequestException("Phiếu nhập phải có ít nhất một sản phẩm");
         }
 
+        TrangThaiPhieuNhap targetStatus = request.getTrangThai() != null
+                ? request.getTrangThai()
+                : TrangThaiPhieuNhap.DA_HOAN_THANH;
+        boolean isDraft = targetStatus == TrangThaiPhieuNhap.BAN_NHAP;
+
         PhieuNhap phieuNhap = PhieuNhap.builder()
                 .nhanVien(nhanVien)
                 .ngayNhap(LocalDateTime.now())
                 .tongTien(BigDecimal.ZERO)
                 .nhaCungCap(nhaCungCap)
-                .trangThai(TrangThaiPhieuNhap.DA_HOAN_THANH)
+                .trangThai(targetStatus)
                 .ghiChu(request.getGhiChu())
                 .build();
 
         PhieuNhap saved = phieuNhapRepository.save(phieuNhap);
+        BigDecimal tongTien = saveImportDetails(saved, request.getChiTietPhieuNhaps(), isDraft);
+
+        saved.setTongTien(tongTien);
+        return toResponse(phieuNhapRepository.save(saved));
+    }
+
+    @Override
+    @Transactional
+    public PhieuNhapResponse capNhat(UUID id, PhieuNhapRequest request) {
+        PhieuNhap phieu = findById(id);
+        if (phieu.getTrangThai() != TrangThaiPhieuNhap.BAN_NHAP) {
+            throw new BadRequestException("Chỉ có thể chỉnh sửa phiếu nhập đang ở trạng thái BẢN NHÁP");
+        }
+
+        NhaCungCap nhaCungCap = resolveNhaCungCapForImport(request);
+        if (request.getChiTietPhieuNhaps() == null || request.getChiTietPhieuNhaps().isEmpty()) {
+            throw new BadRequestException("Phiếu nhập phải có ít nhất một sản phẩm");
+        }
+
+        TrangThaiPhieuNhap targetStatus = request.getTrangThai() != null
+                ? request.getTrangThai()
+                : TrangThaiPhieuNhap.BAN_NHAP;
+        boolean isDraft = targetStatus == TrangThaiPhieuNhap.BAN_NHAP;
+
+        phieu.setNhaCungCap(nhaCungCap);
+        phieu.setGhiChu(request.getGhiChu());
+        phieu.setTrangThai(targetStatus);
+        if (!isDraft) {
+            phieu.setNgayNhap(LocalDateTime.now());
+        }
+
+        List<ChiTietPhieuNhap> oldItems = chiTietRepository.findByPhieuNhapId(id);
+        if (oldItems != null && !oldItems.isEmpty()) {
+            chiTietRepository.deleteAll(oldItems);
+            chiTietRepository.flush();
+        }
+
+        BigDecimal tongTien = saveImportDetails(phieu, request.getChiTietPhieuNhaps(), isDraft);
+        phieu.setTongTien(tongTien);
+        return toResponse(phieuNhapRepository.save(phieu));
+    }
+
+    private BigDecimal saveImportDetails(PhieuNhap saved, List<PhieuNhapRequest.ChiTietPhieuNhapRequest> detailRequests,
+            boolean isDraft) {
         BigDecimal tongTien = BigDecimal.ZERO;
         java.util.Set<UUID> seenProductIds = new java.util.HashSet<>();
         java.util.Set<String> seenNewProductNames = new java.util.HashSet<>();
 
-        for (PhieuNhapRequest.ChiTietPhieuNhapRequest item : request.getChiTietPhieuNhaps()) {
+        for (PhieuNhapRequest.ChiTietPhieuNhapRequest item : detailRequests) {
             if (item.getSoLuong() == null || item.getSoLuong() <= 0) {
                 throw new BadRequestException("Số lượng nhập từng sản phẩm phải lớn hơn 0");
             }
@@ -98,15 +147,20 @@ public class PhieuNhapServiceImpl implements PhieuNhapService {
             SanPham sp;
 
             if (item.getSanPhamId() != null) {
-                // Trường hợp 1: Sản phẩm đã tồn tại -> Tính giá vốn bình quân gia quyền & tăng
-                // tồn kho
                 sp = sanPhamRepository.findById(item.getSanPhamId())
                         .orElseThrow(() -> new ResourceNotFoundException("SanPham", "id", item.getSanPhamId()));
 
-                capNhatTonKhoVaGiaVonBinhQuan(sp, soLuongNhap, donGiaNhap);
+                // Chỉ cập nhật tồn kho & giá vốn bình quân khi phiếu ở trạng thái DA_HOAN_THANH.
+                // Nếu là BAN_NHAP thì giữ nguyên toàn bộ thông tin bên sản phẩm.
+                if (!isDraft) {
+                    capNhatTonKhoVaGiaVonBinhQuan(sp, soLuongNhap, donGiaNhap);
+                }
             } else {
-                // Trường hợp 2: Sản phẩm mới chưa tồn tại -> Tạo mới với so_luong_ton =
-                // so_luong_nhap, gia_von = don_gia_nhap
+                if (isDraft) {
+                    throw new BadRequestException(
+                            "Bản nháp chỉ áp dụng cho sản phẩm đã có trong hệ thống. Vui lòng tạo sản phẩm trước hoặc chọn \"Lưu & Hoàn thành\" khi nhập sản phẩm mới.");
+                }
+                // Trường hợp 2: Sản phẩm mới chưa tồn tại -> Tạo mới khi hoàn thành phiếu nhập
                 if (item.getTenSanPham() == null || item.getTenSanPham().trim().isEmpty()) {
                     throw new BadRequestException("Phải chọn sản phẩm đã tồn tại hoặc nhập tên sản phẩm mới");
                 }
@@ -158,8 +212,7 @@ public class PhieuNhapServiceImpl implements PhieuNhapService {
             chiTietRepository.save(ct);
         }
 
-        saved.setTongTien(tongTien);
-        return toResponse(phieuNhapRepository.save(saved));
+        return tongTien;
     }
 
     /**
@@ -215,6 +268,9 @@ public class PhieuNhapServiceImpl implements PhieuNhapService {
         }
 
         List<ChiTietPhieuNhap> items = chiTietRepository.findByPhieuNhapId(id);
+        if (items == null || items.isEmpty()) {
+            throw new BadRequestException("Bản nháp phiếu nhập chưa có sản phẩm nào để hoàn thành");
+        }
         for (ChiTietPhieuNhap ct : items) {
             SanPham sp = ct.getSanPham();
             if (sp != null && ct.getSoLuong() != null && ct.getSoLuong() > 0 && ct.getDonGiaNhap() != null) {
@@ -222,19 +278,23 @@ public class PhieuNhapServiceImpl implements PhieuNhapService {
             }
         }
 
+        phieu.setNgayNhap(LocalDateTime.now());
         phieu.setTrangThai(TrangThaiPhieuNhap.DA_HOAN_THANH);
         return toResponse(phieuNhapRepository.save(phieu));
     }
 
     @Override
     @Transactional
-    public PhieuNhapResponse huy(UUID id) {
+    public void xoa(UUID id) {
         PhieuNhap phieu = findById(id);
         if (phieu.getTrangThai() == TrangThaiPhieuNhap.DA_HOAN_THANH) {
-            throw new BadRequestException("Không thể hủy phiếu nhập đã hoàn thành");
+            throw new BadRequestException("Không thể xóa phiếu nhập đã hoàn thành để bảo toàn lịch sử tồn kho");
         }
-        phieu.setTrangThai(TrangThaiPhieuNhap.DA_HUY);
-        return toResponse(phieuNhapRepository.save(phieu));
+        List<ChiTietPhieuNhap> items = chiTietRepository.findByPhieuNhapId(id);
+        if (items != null && !items.isEmpty()) {
+            chiTietRepository.deleteAll(items);
+        }
+        phieuNhapRepository.delete(phieu);
     }
 
     @Override

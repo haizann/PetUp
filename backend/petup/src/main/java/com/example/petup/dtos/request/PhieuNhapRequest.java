@@ -1,5 +1,6 @@
 package com.example.petup.dtos.request;
 
+import com.example.petup.enums.TrangThaiPhieuNhap;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +24,7 @@ public class PhieuNhapRequest {
     private UUID nhaCungCapId;
     private String nhaCungCap;
     private String ghiChu;
+    private TrangThaiPhieuNhap trangThai;
 
     @NotEmpty(message = "Danh sách chi tiết nhập không được để trống")
     @Valid
@@ -50,6 +52,14 @@ public class PhieuNhapRequest {
 
     public void setGhiChu(String ghiChu) {
         this.ghiChu = ghiChu;
+    }
+
+    public TrangThaiPhieuNhap getTrangThai() {
+        return trangThai;
+    }
+
+    public void setTrangThai(TrangThaiPhieuNhap trangThai) {
+        this.trangThai = trangThai;
     }
 
     public List<ChiTietPhieuNhapRequest> getChiTietPhieuNhaps() {

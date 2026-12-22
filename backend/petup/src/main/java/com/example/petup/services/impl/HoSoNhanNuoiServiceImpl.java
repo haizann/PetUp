@@ -129,9 +129,8 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
 
         UUID thuCungId = baiDang.getThuCung().getId();
         List<TrangThaiNhanNuoi> rejectedStatuses = List.of(TrangThaiNhanNuoi.TU_CHOI);
-        if (hoSoRepository.existsByNguoiDungIdAndThuCungIdAndTrangThaiIn(nguoiDungId, thuCungId, rejectedStatuses)
-                || hoSoRepository.existsByNguoiDungIdAndBaiDangThuCungIdAndTrangThaiIn(nguoiDungId, thuCungId,
-                        rejectedStatuses)
+        if (hoSoRepository.existsByNguoiDungIdAndBaiDangThuCungIdAndTrangThaiIn(nguoiDungId, thuCungId,
+                rejectedStatuses)
                 || !hoSoRepository.findByNguoiDungIdAndBaiDangIdAndTrangThaiIn(
                         nguoiDungId, baiDang.getId(), rejectedStatuses).isEmpty()) {
             throw new BadRequestException(
@@ -144,9 +143,8 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
                 TrangThaiNhanNuoi.CHO_DUYET,
                 TrangThaiNhanNuoi.DA_DUYET,
                 TrangThaiNhanNuoi.DA_BAN_GIAO);
-        if (hoSoRepository.existsByNguoiDungIdAndThuCungIdAndTrangThaiIn(nguoiDungId, thuCungId, activeStatuses)
-                || hoSoRepository.existsByNguoiDungIdAndBaiDangThuCungIdAndTrangThaiIn(nguoiDungId, thuCungId,
-                        activeStatuses)
+        if (hoSoRepository.existsByNguoiDungIdAndBaiDangThuCungIdAndTrangThaiIn(nguoiDungId, thuCungId,
+                activeStatuses)
                 || !hoSoRepository.findByNguoiDungIdAndBaiDangIdAndTrangThaiIn(
                         nguoiDungId, baiDang.getId(), activeStatuses).isEmpty()) {
             throw duplicateApplicationException();
@@ -214,7 +212,6 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
         HoSoNhanNuoi hoSo = HoSoNhanNuoi.builder()
                 .nguoiDung(nguoiDung)
                 .baiDang(baiDang)
-                .thuCung(baiDang.getThuCung())
                 .lyDo(request.getLyDo())
                 .trangThai(TrangThaiNhanNuoi.CHO_DUYET)
                 .ngayGui(LocalDateTime.now())
@@ -329,7 +326,8 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
     @Transactional(readOnly = true)
     public Page<HoSoNhanNuoiResponse> filterAdmin(String keyword, TrangThaiNhanNuoi trangThai, Pageable pageable) {
         Specification<HoSoNhanNuoi> specification = (root, query, builder) -> {
-            Join<HoSoNhanNuoi, ThuCung> thuCungJoin = root.join("thuCung", JoinType.LEFT);
+            Join<HoSoNhanNuoi, BaiDangNhanNuoi> baiDangJoin = root.join("baiDang", JoinType.LEFT);
+            Join<BaiDangNhanNuoi, ThuCung> thuCungJoin = baiDangJoin.join("thuCung", JoinType.LEFT);
             Join<HoSoNhanNuoi, NguoiDung> nguoiDungJoin = root.join("nguoiDung", JoinType.LEFT);
             List<Predicate> predicates = new ArrayList<>();
 
@@ -357,7 +355,8 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
     public Page<HoSoNhanNuoiResponse> filterCuaToi(UUID nguoiDungId, String keyword, TrangThaiNhanNuoi trangThai,
             Pageable pageable) {
         Specification<HoSoNhanNuoi> specification = (root, query, builder) -> {
-            Join<HoSoNhanNuoi, ThuCung> thuCungJoin = root.join("thuCung", JoinType.LEFT);
+            Join<HoSoNhanNuoi, BaiDangNhanNuoi> baiDangJoin = root.join("baiDang", JoinType.LEFT);
+            Join<BaiDangNhanNuoi, ThuCung> thuCungJoin = baiDangJoin.join("thuCung", JoinType.LEFT);
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(builder.equal(root.get("nguoiDung").get("id"), nguoiDungId));
 
@@ -411,8 +410,7 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
                         .build()
                 : null;
 
-        ThuCung tc = hoSo.getThuCung() != null ? hoSo.getThuCung()
-                : (hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null);
+        ThuCung tc = hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null;
 
         PhieuKhaoSatDetailResponse.ThuCungInfo thuCung = tc != null
                 ? PhieuKhaoSatDetailResponse.ThuCungInfo.builder()
@@ -559,8 +557,7 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
         hoSo.setLyDoHuy(null);
 
         // Lưu ý: KHÔNG cập nhật thú cưng thành DA_DUOC_NHAN_NUOI khi mới duyệt đơn
-        ThuCung thuCung = hoSo.getThuCung() != null ? hoSo.getThuCung()
-                : (hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null);
+        ThuCung thuCung = hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null;
         if (thuCung != null) {
             if (thuCung.getTrangThai() == TrangThaiThuCung.DA_MAT) {
                 throw new BadRequestException("Thú cưng đã mất, không thể phê duyệt hồ sơ nhận nuôi!");
@@ -585,8 +582,7 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
         if (approvedHoSo == null)
             return;
 
-        ThuCung thuCung = approvedHoSo.getThuCung() != null ? approvedHoSo.getThuCung()
-                : (approvedHoSo.getBaiDang() != null ? approvedHoSo.getBaiDang().getThuCung() : null);
+        ThuCung thuCung = approvedHoSo.getBaiDang() != null ? approvedHoSo.getBaiDang().getThuCung() : null;
         BaiDangNhanNuoi baiDang = approvedHoSo.getBaiDang();
 
         // 1. Ẩn bài đăng của thú cưng đó
@@ -616,9 +612,6 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
             }
         }
         if (thuCung != null && thuCung.getId() != null) {
-            for (HoSoNhanNuoi app : hoSoRepository.findByThuCungId(thuCung.getId())) {
-                relatedAppsMap.put(app.getId(), app);
-            }
             for (HoSoNhanNuoi app : hoSoRepository.findByBaiDangThuCungId(thuCung.getId())) {
                 relatedAppsMap.put(app.getId(), app);
             }
@@ -661,8 +654,7 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
             throw new BadRequestException("Vui lòng chọn ngày và giờ hẹn đến trung tâm!");
         }
 
-        ThuCung tc = hoSo.getThuCung() != null ? hoSo.getThuCung()
-                : (hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null);
+        ThuCung tc = hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null;
         if (tc == null || tc.getNgayXoa() != null) {
             throw new BadRequestException("Thú cưng không tồn tại hoặc đã bị xóa!");
         }
@@ -810,8 +802,7 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
         if (hoSo == null)
             return;
 
-        ThuCung thuCung = hoSo.getThuCung() != null ? hoSo.getThuCung()
-                : (hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null);
+        ThuCung thuCung = hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null;
 
         if (thuCung != null
                 && thuCung.getNgayXoa() == null
@@ -883,8 +874,7 @@ public class HoSoNhanNuoiServiceImpl implements HoSoNhanNuoiService {
     }
 
     private HoSoNhanNuoiResponse toResponse(HoSoNhanNuoi h) {
-        ThuCung tc = h.getThuCung() != null ? h.getThuCung()
-                : (h.getBaiDang() != null ? h.getBaiDang().getThuCung() : null);
+        ThuCung tc = h.getBaiDang() != null ? h.getBaiDang().getThuCung() : null;
 
         java.util.Optional<PhieuBanGiao> pbgOpt = phieuBanGiaoRepository != null
                 ? phieuBanGiaoRepository.findByHoSoNhanNuoiId(h.getId())

@@ -465,8 +465,7 @@ export function AdminDataProvider({ children }) {
           maGiaoDich: d.phuongThuc || 'CHUYEN_KHOAN',
           loiNhan: d.noiDungUngHo || '',
           ghiChu: d.ghiChu || '',
-          tenNguoiXacNhan: d.tenNguoiXacNhan || '',
-          trangThai: d.trangThai || 'DA_XAC_NHAN'
+          tenNguoiXacNhan: d.tenNguoiXacNhan || ''
         }));
         setDonations(mappedDonations);
       }
@@ -708,6 +707,12 @@ export function AdminDataProvider({ children }) {
   const addHealthRecord = async (recordData) => {
     const ketLuan = recordData.ketLuan || (recordData.duDieuKienNhanNuoi ? 'DU_DIEU_KIEN' : 'CAN_DIEU_TRI');
     const isDeceased = ketLuan === 'DA_MAT';
+    const hinhAnhs = Array.isArray(recordData.hinhAnhs)
+      ? recordData.hinhAnhs.filter((url) => typeof url === 'string' && url.trim())
+      : [];
+    const joinedImages = hinhAnhs.length > 0
+      ? hinhAnhs.join(',')
+      : (recordData.duongDanAnh || recordData.hinhAnh || '');
     const res = await apiClient.createMedicalRecord({
       thuCungId: recordData.thuCungId,
       canNang: Number(recordData.canNang) || 3.0,
@@ -715,7 +720,8 @@ export function AdminDataProvider({ children }) {
       benhLy: recordData.benhLy || (isDeceased ? '' : 'Không có'),
       ketLuan,
       duDieuKienNhanNuoi: !isDeceased && (ketLuan === 'DU_DIEU_KIEN' || recordData.duDieuKienNhanNuoi === true),
-      duongDanAnh: recordData.duongDanAnh || recordData.hinhAnh,
+      duongDanAnh: joinedImages,
+      hinhAnhs,
       ghiChu: recordData.ghiChu || recordData.phacDoDieuTri || recordData.dieuTri || ''
     });
     await fetchBackendData();
@@ -873,8 +879,45 @@ export function AdminDataProvider({ children }) {
       nhaCungCapId: imp.nhaCungCapId || null,
       nhaCungCap: imp.nhaCungCap || null,
       ghiChu: imp.ghiChu,
+      trangThai: imp.trangThai || 'DA_HOAN_THANH',
       chiTietPhieuNhaps: chiTiet
     });
+    await fetchBackendData();
+    return res;
+  };
+
+  const updateImport = async (id, imp) => {
+    const chiTiet = (imp.chiTiet || []).map(item => ({
+      sanPhamId: item.isNewProduct ? null : item.sanPhamId,
+      danhMucId: item.isNewProduct ? item.danhMucId : undefined,
+      tenSanPham: item.isNewProduct ? item.tenSanPham : undefined,
+      giaBan: item.isNewProduct ? Number(item.giaBan) : undefined,
+      donViTinh: item.isNewProduct ? (item.donViTinh || 'Gói') : undefined,
+      moTa: item.isNewProduct ? item.moTa : undefined,
+      duongDanAnh: item.isNewProduct ? item.duongDanAnh : undefined,
+      soLuong: Number(item.soLuong) || 1,
+      donGiaNhap: Number(item.donGiaNhap ?? item.donGia)
+    }));
+
+    const res = await apiClient.capNhatPhieuNhap(id, {
+      nhaCungCapId: imp.nhaCungCapId || null,
+      nhaCungCap: imp.nhaCungCap || null,
+      ghiChu: imp.ghiChu,
+      trangThai: imp.trangThai || 'BAN_NHAP',
+      chiTietPhieuNhaps: chiTiet
+    });
+    await fetchBackendData();
+    return res;
+  };
+
+  const completeImport = async (id) => {
+    const res = await apiClient.hoanThanhPhieuNhap(id);
+    await fetchBackendData();
+    return res;
+  };
+
+  const deleteImport = async (id) => {
+    const res = await apiClient.xoaPhieuNhap(id);
     await fetchBackendData();
     return res;
   };
@@ -961,18 +1004,6 @@ export function AdminDataProvider({ children }) {
     return res;
   };
 
-  const confirmDonation = async (id, note = '') => {
-    const res = await apiClient.confirmDonation(id, note);
-    await fetchBackendData();
-    return res;
-  };
-
-  const cancelDonation = async (id, note = '') => {
-    const res = await apiClient.cancelDonation(id, note);
-    await fetchBackendData();
-    return res;
-  };
-
   // Xác nhận báo cáo sau nhận nuôi
   const confirmReport = async (id) => {
     const res = await apiClient.xacNhanBaoCao(id);
@@ -1005,7 +1036,6 @@ export function AdminDataProvider({ children }) {
       return isSubmitted && !isEvaluated;
     }).length;
 
-    const pendingDonations = donations.filter((d) => d.trangThai === 'CHO_XAC_NHAN').length;
     const outOfStockProducts = products.filter(
       (p) => p.trangThai !== 'NGUNG_BAN' && Number(p.soLuongTon ?? 0) <= 0
     ).length;
@@ -1044,10 +1074,6 @@ export function AdminDataProvider({ children }) {
       '/admin/post-adoption-reports': {
         count: pendingReportEvaluations,
         title: `${pendingReportEvaluations} báo cáo cần đánh giá`
-      },
-      '/admin/donations': {
-        count: pendingDonations,
-        title: `${pendingDonations} khoản quyên góp chờ xác nhận`
       },
       '/admin/products': {
         count: outOfStockProducts,
@@ -1121,12 +1147,12 @@ export function AdminDataProvider({ children }) {
       addProduct, updateProduct, adjustProductStock, deleteProduct,
       addCategory, updateCategory, deleteCategory,
       addSupplier, updateSupplier, toggleSupplierStatus, deleteSupplier,
-      addImport,
+      addImport, updateImport, completeImport, deleteImport,
       updateOrderStatus, updateOrderDelivery, updateOrderPayment,
       toggleUserStatus, deleteUser,
       addStaff, deleteStaff,
       addVet, deleteVet,
-      addDonation, confirmDonation, cancelDonation,
+      addDonation,
       resetToDefault
     }}>
       {children}

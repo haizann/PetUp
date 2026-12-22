@@ -89,6 +89,11 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
             ketLuan = KetLuanKham.DU_DIEU_KIEN;
         }
 
+        String resolvedImages = resolveDuongDanAnh(request.getDuongDanAnh(), request.getHinhAnhs());
+        if (resolvedImages == null) {
+            throw new BadRequestException("Vui lòng tải lên ít nhất 1 hình ảnh khám sức khỏe!");
+        }
+
         HoSoYTe hoSo = HoSoYTe.builder()
                 .thuCung(thuCung)
                 .bacSi(bacSi)
@@ -98,7 +103,7 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
                 .ketLuan(ketLuan)
                 .duDieuKienNhanNuoi(duDk)
                 .ngayKiemTra(ngayKiemTra)
-                .duongDanAnh(request.getDuongDanAnh())
+                .duongDanAnh(resolvedImages)
                 .ghiChu(request.getGhiChu())
                 .build();
 
@@ -159,8 +164,9 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
 
         if (request.getNgayKiemTra() != null)
             hoSo.setNgayKiemTra(request.getNgayKiemTra());
-        if (request.getDuongDanAnh() != null)
-            hoSo.setDuongDanAnh(request.getDuongDanAnh());
+        if (request.getDuongDanAnh() != null || request.getHinhAnhs() != null) {
+            hoSo.setDuongDanAnh(resolveDuongDanAnh(request.getDuongDanAnh(), request.getHinhAnhs()));
+        }
         if (request.getGhiChu() != null)
             hoSo.setGhiChu(request.getGhiChu());
 
@@ -329,7 +335,42 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
                 .orElseThrow(() -> new ResourceNotFoundException("HoSoYTe", "id", id));
     }
 
+    private String resolveDuongDanAnh(String rawDuongDanAnh, List<String> hinhAnhs) {
+        java.util.LinkedHashSet<String> urls = new java.util.LinkedHashSet<>();
+        if (hinhAnhs != null) {
+            for (String url : hinhAnhs) {
+                if (url != null && !url.trim().isEmpty()) {
+                    urls.add(url.trim());
+                }
+            }
+        }
+        if (urls.isEmpty() && rawDuongDanAnh != null && !rawDuongDanAnh.trim().isEmpty()) {
+            for (String part : rawDuongDanAnh.split(",")) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty()) {
+                    urls.add(trimmed);
+                }
+            }
+        }
+        return urls.isEmpty() ? null : String.join(",", urls);
+    }
+
+    private List<String> parseHinhAnhs(String rawDuongDanAnh) {
+        if (rawDuongDanAnh == null || rawDuongDanAnh.trim().isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        List<String> list = new java.util.ArrayList<>();
+        for (String part : rawDuongDanAnh.split(",")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) {
+                list.add(trimmed);
+            }
+        }
+        return list;
+    }
+
     private HoSoYTeResponse toResponse(HoSoYTe h) {
+        List<String> hinhAnhs = parseHinhAnhs(h.getDuongDanAnh());
         return HoSoYTeResponse.builder()
                 .id(h.getId())
                 .thuCungId(h.getThuCung() != null ? h.getThuCung().getId() : null)
@@ -343,6 +384,7 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
                 .duDieuKienNhanNuoi(h.getDuDieuKienNhanNuoi())
                 .ngayKiemTra(h.getNgayKiemTra())
                 .duongDanAnh(h.getDuongDanAnh())
+                .hinhAnhs(hinhAnhs)
                 .ghiChu(h.getGhiChu())
                 .build();
     }

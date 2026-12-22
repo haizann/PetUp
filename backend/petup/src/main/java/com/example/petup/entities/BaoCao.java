@@ -72,13 +72,6 @@ public class BaoCao {
     @Builder.Default
     private Boolean daKhoa = false;
 
-    @Column(name = "ngay_xac_nhan")
-    private LocalDateTime ngayXacNhan;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nguoi_xac_nhan_id")
-    private NguoiDung nguoiXacNhan;
-
     // ===== OneToMany =====
 
     @OneToMany(mappedBy = "baoCao", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)

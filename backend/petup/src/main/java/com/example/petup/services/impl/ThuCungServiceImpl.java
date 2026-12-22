@@ -473,12 +473,10 @@ public class ThuCungServiceImpl implements ThuCungService {
                 && (t.getTrangThai() == TrangThaiThuCung.DA_DUOC_NHAN_NUOI || t.getTrangThai() == TrangThaiThuCung.DA_MAT);
 
         if (needExtraInfo) {
-            // Tìm hồ sơ nhận nuôi đã bàn giao (kiểm tra cả thuCung trực tiếp và baiDang.thuCung)
+            // Tìm hồ sơ nhận nuôi đã bàn giao thông qua bài đăng của thú cưng
             HoSoNhanNuoi handedOverApp = null;
             if (hoSoNhanNuoiRepository != null) {
-                java.util.List<HoSoNhanNuoi> candidates = new java.util.ArrayList<>();
-                candidates.addAll(hoSoNhanNuoiRepository.findByThuCungId(t.getId()));
-                candidates.addAll(hoSoNhanNuoiRepository.findByBaiDangThuCungId(t.getId()));
+                java.util.List<HoSoNhanNuoi> candidates = hoSoNhanNuoiRepository.findByBaiDangThuCungId(t.getId());
                 handedOverApp = candidates.stream()
                         .filter(hs -> hs.getTrangThai() == TrangThaiNhanNuoi.DA_BAN_GIAO)
                         .max(java.util.Comparator.comparing(
@@ -507,7 +505,8 @@ public class ThuCungServiceImpl implements ThuCungService {
                 if (t.getTrangThai() == TrangThaiThuCung.DA_MAT && baoCaoRepository != null) {
                     List<BaoCao> reports = baoCaoRepository.findByHoSoNhanNuoiIdOrderByLanBaoCaoAsc(handedOverApp.getId());
                     BaoCao deceasedReport = reports.stream()
-                            .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT && bc.getNgayXacNhan() != null)
+                            .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT
+                                    && bc.getDanhGiaBaoCaos() != null && !bc.getDanhGiaBaoCaos().isEmpty())
                             .findFirst()
                             .orElseGet(() -> reports.stream()
                                     .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT && bc.getNgayNop() != null)
@@ -519,10 +518,18 @@ public class ThuCungServiceImpl implements ThuCungService {
                         nguonXacNhanMat = deceasedReport.getLanBaoCao() != null
                                 ? "Báo cáo sau nhận nuôi (Kỳ " + deceasedReport.getLanBaoCao() + ")"
                                 : "Báo cáo sau nhận nuôi";
-                        tenNguoiXacNhanMat = deceasedReport.getNguoiXacNhan() != null
-                                ? deceasedReport.getNguoiXacNhan().getHoTen()
-                                : null;
-                        ngayXacNhanMat = deceasedReport.getNgayXacNhan();
+                        if (deceasedReport.getDanhGiaBaoCaos() != null && !deceasedReport.getDanhGiaBaoCaos().isEmpty()) {
+                            com.example.petup.entities.DanhGiaBaoCao latestReview = deceasedReport.getDanhGiaBaoCaos().stream()
+                                    .max(java.util.Comparator.comparing(
+                                            dg -> dg.getNgayDanhGia() != null ? dg.getNgayDanhGia() : LocalDateTime.MIN))
+                                    .orElse(deceasedReport.getDanhGiaBaoCaos().get(deceasedReport.getDanhGiaBaoCaos().size() - 1));
+                            if (latestReview != null) {
+                                tenNguoiXacNhanMat = latestReview.getNguoiNhanXet() != null
+                                        ? latestReview.getNguoiNhanXet().getHoTen()
+                                        : null;
+                                ngayXacNhanMat = latestReview.getNgayDanhGia();
+                            }
+                        }
                     }
                 }
             }

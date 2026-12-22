@@ -51,7 +51,6 @@ public class PhieuBanGiaoResponse {
     private String tenNguoiDuyet;
 
     private String duongDanAnh;
-    private String anhBanGiaoSanPham;
     private String ghiChu;
     private String ghiChuBanGiao;
     private String lyDoHuy;

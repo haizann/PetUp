@@ -8,9 +8,11 @@ import {
   Boxes,
   Plus,
   Eye,
+  Pencil,
   Trash2,
   PackagePlus,
-  CheckCircle2
+  CheckCircle2,
+  FileEdit
 } from 'lucide-react';
 import {
   PageHeader,
@@ -24,7 +26,15 @@ import {
 } from '../../components/admin/shared/AdminShared';
 
 export default function QuanLyPhieuNhapKho() {
-  const { suppliers, products, categories, addImport } = useAdminData();
+  const {
+    suppliers,
+    products,
+    categories,
+    addImport,
+    updateImport,
+    completeImport,
+    deleteImport
+  } = useAdminData();
   const { currentUser } = useAuth();
   const { showToast } = useToast();
 
@@ -115,9 +125,12 @@ export default function QuanLyPhieuNhapKho() {
   };
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingDraft, setEditingDraft] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedImport, setSelectedImport] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null); // { type: 'complete' | 'delete', imp }
   const [submitting, setSubmitting] = useState(false);
+  const [processingAction, setProcessingAction] = useState(false);
 
   const activeSuppliers = suppliers.filter((s) => s.trangThai !== false);
   const [supplierId, setSupplierId] = useState('');
@@ -137,9 +150,34 @@ export default function QuanLyPhieuNhapKho() {
   });
 
   const handleOpenAdd = () => {
+    setEditingDraft(null);
     setSupplierId(activeSuppliers[0]?.id || '');
     setImportNote('');
     setImportItems([createEmptyRow(false)]);
+    setIsAddModalOpen(true);
+  };
+
+  const handleOpenEditDraft = (imp) => {
+    setIsDetailModalOpen(false);
+    setEditingDraft(imp);
+    setSupplierId(imp.nhaCungCapId || activeSuppliers[0]?.id || '');
+    setImportNote(imp.ghiChu || '');
+    const mappedItems = (imp.chiTiet || []).map((item) => {
+      const qty = Number(item.soLuong) || 1;
+      const price = item.donGiaNhap ?? item.donGia ?? 0;
+      return {
+        isNewProduct: false,
+        sanPhamId: item.sanPhamId || '',
+        tenSanPham: item.tenSanPham || '',
+        danhMucId: categoryOptions[0]?.id || categories[0]?.id || '',
+        giaBan: '',
+        donViTinh: 'Gói',
+        soLuong: qty,
+        donGiaNhap: price,
+        thanhTien: qty * Number(price || 0)
+      };
+    });
+    setImportItems(mappedItems.length > 0 ? mappedItems : [createEmptyRow(false)]);
     setIsAddModalOpen(true);
   };
 
@@ -209,14 +247,13 @@ export default function QuanLyPhieuNhapKho() {
 
   const totalCalculatedAmount = importItems.reduce((s, item) => s + (Number(item.thanhTien) || 0), 0);
 
-  const handleSubmitAdd = async (e) => {
-    e.preventDefault();
-
+  const submitImportWithStatus = async (targetStatus) => {
     if (!supplierId) {
       showToast('Vui lòng chọn nhà cung cấp đang hoạt động!', 'warning');
       return;
     }
 
+    const isDraft = targetStatus === 'BAN_NHAP';
     const seenExistingIds = new Set();
     const seenNewNames = new Set();
 
@@ -235,6 +272,13 @@ export default function QuanLyPhieuNhapKho() {
         seenExistingIds.add(key);
       }
       if (row.isNewProduct) {
+        if (isDraft) {
+          showToast(
+            `Dòng ${i + 1}: Bản nháp chỉ áp dụng cho sản phẩm có sẵn để không tạo dữ liệu bên sản phẩm. Hãy chọn "Lưu & Hoàn thành" khi nhập sản phẩm mới.`,
+            'warning'
+          );
+          return;
+        }
         if (!row.tenSanPham?.trim()) {
           showToast(`Dòng ${i + 1}: Vui lòng nhập tên sản phẩm mới!`, 'warning');
           return;
@@ -267,21 +311,35 @@ export default function QuanLyPhieuNhapKho() {
     setSubmitting(true);
     try {
       const selectedSup = activeSuppliers.find((s) => String(s.id) === String(supplierId));
-      const res = await addImport({
+      const payload = {
         nhaCungCapId: supplierId,
         nhaCungCap: selectedSup?.tenNhaCungCap || '',
         nguoiNhap: currentUser?.hoTen || 'Nhân viên kho',
         ngayNhap: new Date().toISOString().split('T')[0],
         tongTien: totalCalculatedAmount,
         ghiChu: importNote.trim(),
+        trangThai: targetStatus,
         chiTiet: importItems
-      });
+      };
+
+      const res = editingDraft
+        ? await updateImport(editingDraft.id, payload)
+        : await addImport(payload);
+
       if (res?.success !== false) {
         setIsAddModalOpen(false);
-        showToast('Lập phiếu nhập kho thành công!', 'success');
+        setEditingDraft(null);
+        if (isDraft) {
+          showToast(
+            editingDraft ? 'Đã cập nhật bản nháp phiếu nhập!' : 'Đã lưu bản nháp phiếu nhập (chưa thay đổi tồn kho/giá nhập sản phẩm)!',
+            'success'
+          );
+        } else {
+          showToast('Đã hoàn thành phiếu nhập kho và cập nhật tồn kho sản phẩm!', 'success');
+        }
         fetchImports();
       } else {
-        showToast('Lỗi: ' + (res?.message || 'Không thể tạo phiếu nhập'), 'error');
+        showToast('Lỗi: ' + (res?.message || 'Không thể lưu phiếu nhập'), 'error');
       }
     } catch (err) {
       showToast('Lỗi kết nối: ' + err.message, 'error');
@@ -290,17 +348,42 @@ export default function QuanLyPhieuNhapKho() {
     }
   };
 
-  const handleCompleteImport = async (id) => {
+  const handleSubmitAdd = async (e) => {
+    e.preventDefault();
+    await submitImportWithStatus('DA_HOAN_THANH');
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmAction?.imp) return;
+    setProcessingAction(true);
     try {
-      const res = await apiClient.hoanThanhPhieuNhap(id);
-      if (res?.success !== false) {
-        showToast('Đã hoàn tất nhập kho và cập nhật số lượng tồn!', 'success');
-        fetchImports();
-      } else {
-        showToast('Lỗi: ' + (res?.message || 'Không thể hoàn thành phiếu nhập'), 'error');
+      if (confirmAction.type === 'complete') {
+        const res = await completeImport(confirmAction.imp.id);
+        if (res?.success !== false) {
+          showToast('Đã xác nhận hoàn thành phiếu nhập và cập nhật tồn kho, giá vốn sản phẩm!', 'success');
+          setConfirmAction(null);
+          setIsDetailModalOpen(false);
+          setSelectedImport(null);
+          fetchImports();
+        } else {
+          showToast('Lỗi: ' + (res?.message || 'Không thể hoàn thành phiếu nhập'), 'error');
+        }
+      } else if (confirmAction.type === 'delete') {
+        const res = await deleteImport(confirmAction.imp.id);
+        if (res?.success !== false) {
+          showToast('Đã xóa bản nháp phiếu nhập!', 'success');
+          setConfirmAction(null);
+          setIsDetailModalOpen(false);
+          setSelectedImport(null);
+          fetchImports();
+        } else {
+          showToast('Lỗi: ' + (res?.message || 'Không thể xóa bản nháp'), 'error');
+        }
       }
     } catch (err) {
       showToast('Lỗi kết nối: ' + err.message, 'error');
+    } finally {
+      setProcessingAction(false);
     }
   };
 
@@ -409,14 +492,31 @@ export default function QuanLyPhieuNhapKho() {
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {isDraft && (
-                            <button
-                              onClick={() => handleCompleteImport(imp.id)}
-                              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-semibold inline-flex items-center gap-1 transition"
-                              title="Hoàn thành phiếu nhập"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Hoàn thành</span>
-                            </button>
+                            <>
+                              <button
+                                onClick={() => handleOpenEditDraft(imp)}
+                                className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg font-semibold inline-flex items-center gap-1 transition"
+                                title="Chỉnh sửa bản nháp"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                <span>Sửa</span>
+                              </button>
+                              <button
+                                onClick={() => setConfirmAction({ type: 'complete', imp })}
+                                className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-semibold inline-flex items-center gap-1 transition"
+                                title="Xác nhận hoàn thành phiếu nhập"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Hoàn thành</span>
+                              </button>
+                              <button
+                                onClick={() => setConfirmAction({ type: 'delete', imp })}
+                                className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg transition"
+                                title="Xóa bản nháp"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
                           )}
                           <button
                             onClick={() => { setSelectedImport(imp); setIsDetailModalOpen(true); }}
@@ -446,8 +546,8 @@ export default function QuanLyPhieuNhapKho() {
 
       <Modal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Lập Phiếu Nhập Kho"
+        onClose={() => { setIsAddModalOpen(false); setEditingDraft(null); }}
+        title={editingDraft ? `Chỉnh Sửa Bản Nháp: ${editingDraft.maPhieu}` : 'Lập Phiếu Nhập Kho'}
         size="xl"
       >
         <form onSubmit={handleSubmitAdd} className="space-y-4 text-sm">
@@ -693,20 +793,30 @@ export default function QuanLyPhieuNhapKho() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
             <button
               type="button"
-              onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2 bg-slate-100 rounded-lg text-slate-700 font-medium text-xs"
+              onClick={() => { setIsAddModalOpen(false); setEditingDraft(null); }}
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-medium text-xs transition"
             >
-              Hủy
+              Đóng
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => submitImportWithStatus('BAN_NHAP')}
+              className="px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 disabled:opacity-60 text-amber-800 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 transition"
+            >
+              <FileEdit className="w-3.5 h-3.5" />
+              <span>{submitting ? 'Đang lưu...' : 'Lưu bản nháp'}</span>
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold rounded-lg text-xs shadow-xs transition"
+              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold rounded-lg text-xs shadow-xs inline-flex items-center gap-1.5 transition"
             >
-              {submitting ? 'Đang lưu...' : 'Lưu phiếu nhập'}
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{submitting ? 'Đang xử lý...' : 'Lưu & Hoàn thành'}</span>
             </button>
           </div>
         </form>
@@ -721,11 +831,17 @@ export default function QuanLyPhieuNhapKho() {
         >
           <div className="space-y-4 text-xs leading-relaxed">
             <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-              <div className="flex justify-between font-bold text-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-800">
                 <span>Nhà cung cấp: {selectedImport.nhaCungCap}</span>
-                <span>Ngày nhập: {selectedImport.ngayNhap}</span>
+                <StatusBadge
+                  status={selectedImport.trangThai}
+                  label={statusOptions.find((o) => o.code === selectedImport.trangThai)?.label || selectedImport.trangThai}
+                />
               </div>
-              <div className="text-slate-600">Người lập: <strong>{selectedImport.nguoiNhap}</strong></div>
+              <div className="flex flex-wrap justify-between gap-2 text-slate-600">
+                <span>Người lập: <strong>{selectedImport.nguoiNhap}</strong></span>
+                <span>Ngày nhập: <strong>{selectedImport.ngayNhap}</strong></span>
+              </div>
               {selectedImport.ghiChu && (
                 <div className="text-slate-500">Ghi chú: {selectedImport.ghiChu}</div>
               )}
@@ -767,6 +883,78 @@ export default function QuanLyPhieuNhapKho() {
             <div className="flex justify-between items-center p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 font-bold text-emerald-900 text-sm">
               <span>Tổng cộng:</span>
               <span className="text-base">{formatCurrency(selectedImport.tongTien)}</span>
+            </div>
+
+            {selectedImport.trangThai === 'BAN_NHAP' && (
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction({ type: 'delete', imp: selectedImport })}
+                  className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-semibold inline-flex items-center gap-1.5 transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Xóa bản nháp</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditDraft(selectedImport)}
+                  className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg font-semibold inline-flex items-center gap-1.5 transition"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Chỉnh sửa</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction({ type: 'complete', imp: selectedImport })}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold inline-flex items-center gap-1.5 shadow-xs transition"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Xác nhận hoàn thành</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {confirmAction && (
+        <Modal
+          isOpen={Boolean(confirmAction)}
+          onClose={() => !processingAction && setConfirmAction(null)}
+          title={confirmAction.type === 'complete' ? 'Xác Nhận Hoàn Thành Phiếu Nhập' : 'Xác Nhận Xóa Bản Nháp'}
+          size="sm"
+        >
+          <div className="space-y-4 text-xs text-slate-600">
+            <p className="leading-relaxed">
+              {confirmAction.type === 'complete'
+                ? `Xác nhận hoàn thành phiếu nhập ${confirmAction.imp.maPhieu}? Hệ thống sẽ cộng tồn kho và cập nhật giá vốn bình quân cho các sản phẩm trong phiếu.`
+                : `Bạn có chắc muốn xóa bản nháp ${confirmAction.imp.maPhieu}?`}
+            </p>
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={processingAction}
+                onClick={() => setConfirmAction(null)}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={processingAction}
+                onClick={handleConfirmAction}
+                className={`px-4 py-2 text-white font-semibold rounded-lg transition disabled:opacity-60 ${
+                  confirmAction.type === 'complete'
+                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                    : 'bg-rose-600 hover:bg-rose-700'
+                }`}
+              >
+                {processingAction
+                  ? 'Đang xử lý...'
+                  : confirmAction.type === 'complete'
+                    ? 'Xác nhận hoàn thành'
+                    : 'Xóa bản nháp'}
+              </button>
             </div>
           </div>
         </Modal>

@@ -37,8 +37,23 @@ public class PhieuNhapController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody PhieuNhapRequest request) {
         PhieuNhapResponse response = phieuNhapService.tao(userDetails.getNguoiDung().getId(), request);
+        String msg = response.getTrangThai() == TrangThaiPhieuNhap.BAN_NHAP
+                ? "Lưu bản nháp phiếu nhập thành công"
+                : "Tạo và hoàn thành phiếu nhập kho thành công";
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Tạo phiếu nhập thành công", response));
+                .body(ApiResponse.success(msg, response));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('NHAN_VIEN_CUA_HANG','QUAN_LY')")
+    public ResponseEntity<ApiResponse<PhieuNhapResponse>> capNhat(
+            @PathVariable UUID id,
+            @Valid @RequestBody PhieuNhapRequest request) {
+        PhieuNhapResponse response = phieuNhapService.capNhat(id, request);
+        String msg = response.getTrangThai() == TrangThaiPhieuNhap.DA_HOAN_THANH
+                ? "Cập nhật và hoàn thành phiếu nhập kho thành công"
+                : "Cập nhật bản nháp phiếu nhập thành công";
+        return ResponseEntity.ok(ApiResponse.success(msg, response));
     }
 
     @PatchMapping("/{id}/hoan-thanh")
@@ -48,10 +63,11 @@ public class PhieuNhapController {
                 phieuNhapService.hoanThanh(id)));
     }
 
-    @PatchMapping("/{id}/huy")
-    @PreAuthorize("hasRole('QUAN_LY')")
-    public ResponseEntity<ApiResponse<PhieuNhapResponse>> huy(@PathVariable UUID id) {
-        return ResponseEntity.ok(ApiResponse.success("Hủy phiếu nhập thành công", phieuNhapService.huy(id)));
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('NHAN_VIEN_CUA_HANG','QUAN_LY')")
+    public ResponseEntity<ApiResponse<Void>> xoa(@PathVariable UUID id) {
+        phieuNhapService.xoa(id);
+        return ResponseEntity.ok(ApiResponse.success("Xóa bản nháp phiếu nhập thành công", null));
     }
 
     @GetMapping("/{id}")

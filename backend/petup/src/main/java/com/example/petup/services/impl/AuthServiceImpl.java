@@ -12,6 +12,7 @@ import com.example.petup.enums.VaiTro;
 import com.example.petup.exceptions.BadRequestException;
 import com.example.petup.repositories.NguoiDungRepository;
 import com.example.petup.services.AuthService;
+import com.example.petup.services.EmailService;
 import com.example.petup.services.GoogleTokenVerifierService;
 import com.example.petup.services.TokenRevocationService;
 import com.example.petup.utils.JwtUtils;
@@ -47,6 +48,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserDetailsServiceImpl userDetailsService;
     private final GoogleTokenVerifierService googleTokenVerifierService;
     private final TokenRevocationService tokenRevocationService;
+    private final EmailService emailService;
 
     @Override
     @Transactional
@@ -266,16 +268,20 @@ public class AuthServiceImpl implements AuthService {
         if (optionalUser.isPresent()) {
             NguoiDung user = optionalUser.get();
             if (user.getNgayXoa() == null && Boolean.TRUE.equals(user.getTrangThai())) {
+                if (user.getEmail() == null || user.getEmail().isBlank()) {
+                    throw new BadRequestException("Tài khoản này chưa có địa chỉ email để nhận mã xác nhận.");
+                }
                 String otpCode = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
                 user.setMaKhoiPhucMatKhau(passwordEncoder.encode(otpCode));
                 user.setHanKhoiPhucMatKhau(LocalDateTime.now().plusMinutes(15));
                 user.setNgayCapNhat(LocalDateTime.now());
                 nguoiDungRepository.save(user);
+                emailService.sendPasswordResetOtp(user.getEmail(), user.getHoTen(), otpCode, 15);
             }
         }
 
         // Thông báo trung tính để không làm lộ sự tồn tại tài khoản hay mã OTP
-        return "Yêu cầu khôi phục mật khẩu đã được ghi nhận. Nếu tài khoản hợp lệ và đang hoạt động, mã xác nhận có hiệu lực 15 phút đã được khởi tạo — vui lòng kiểm tra email hoặc liên hệ quản trị viên PetUp để được hỗ trợ.";
+        return "Nếu tài khoản hợp lệ và đang hoạt động, mã xác nhận gồm 6 chữ số (có hiệu lực 15 phút) đã được gửi về email đăng ký của bạn. Vui lòng kiểm tra hộp thư đến hoặc thư mục Spam.";
     }
 
     @Override

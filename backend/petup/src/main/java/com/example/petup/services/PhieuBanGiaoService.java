@@ -20,9 +20,6 @@ public interface PhieuBanGiaoService {
     PhieuBanGiaoResponse xacNhanBanGiao(UUID id, UUID nguoiBanGiaoId, LocalDateTime ngayBanGiaoThucTe,
             String duongDanAnh, String ghiChuBanGiao);
 
-    PhieuBanGiaoResponse xacNhanBanGiao(UUID id, UUID nguoiBanGiaoId, LocalDateTime ngayBanGiaoThucTe,
-            String duongDanAnh, String anhBanGiaoSanPham, String ghiChuBanGiao);
-
     PhieuBanGiaoResponse xacNhanBanGiaoTheoHoSo(UUID nguoiBanGiaoId, PhieuBanGiaoRequest request);
 
     PhieuBanGiaoResponse huyPhieu(UUID id, UUID nguoiBanGiaoId, String lyDoHuy);

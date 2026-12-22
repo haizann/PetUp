@@ -200,8 +200,10 @@ export default function QuanLyThuCung() {
     ketLuan: 'CAN_DIEU_TRI',
     duDieuKienNhanNuoi: false,
     ghiChu: '',
-    vacXinIds: []
+    vacXinIds: [],
+    hinhAnhs: []
   });
+  const [uploadingMedicalImages, setUploadingMedicalImages] = useState(false);
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [isPostDetailModalOpen, setIsPostDetailModalOpen] = useState(false);
   const [selectedAdoptionPost, setSelectedAdoptionPost] = useState(null);
@@ -448,6 +450,42 @@ export default function QuanLyThuCung() {
     }
   };
 
+  const extractMedicalImages = useCallback((record) => {
+    if (!record) return [];
+    if (Array.isArray(record.hinhAnhs) && record.hinhAnhs.length > 0) {
+      return record.hinhAnhs.filter((url) => typeof url === 'string' && url.trim());
+    }
+    const raw = record.duongDanAnh || record.hinhAnh || '';
+    if (!raw || typeof raw !== 'string') return [];
+    return raw.split(',').map((u) => u.trim()).filter(Boolean);
+  }, []);
+
+  const handleUploadMedicalImages = async (event) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+    setUploadingMedicalImages(true);
+    try {
+      const uploaded = await Promise.all(files.map(async (file) => {
+        if (!file.type.startsWith('image/')) return null;
+        const result = await apiClient.uploadImage(file);
+        return result.success && (result.url || result.data) ? (result.url || result.data) : null;
+      }));
+      const validImages = uploaded.filter(Boolean);
+      if (validImages.length > 0) {
+        setMedicalForm((curr) => ({
+          ...curr,
+          hinhAnhs: [...(curr.hinhAnhs || []), ...validImages]
+        }));
+      }
+      if (validImages.length < files.length) {
+        showToast('Một số ảnh chưa tải lên được.', 'error');
+      }
+    } finally {
+      setUploadingMedicalImages(false);
+      event.target.value = '';
+    }
+  };
+
   const handleOpenMedicalRecord = async (pet) => {
     setSelectedPet(pet);
     setVaccines([]);
@@ -459,7 +497,8 @@ export default function QuanLyThuCung() {
       ketLuan: 'CAN_DIEU_TRI',
       duDieuKienNhanNuoi: false,
       ghiChu: '',
-      vacXinIds: []
+      vacXinIds: [],
+      hinhAnhs: []
     });
     setIsMedicalModalOpen(true);
 
@@ -516,6 +555,11 @@ export default function QuanLyThuCung() {
       showToast('Khi kết luận Đã mất, vui lòng ghi rõ nguyên nhân trong phần Ghi chú hoặc Bệnh lý.', 'warning');
       return;
     }
+    const cleanedImages = (medicalForm.hinhAnhs || []).filter((url) => typeof url === 'string' && url.trim());
+    if (cleanedImages.length === 0) {
+      showToast('Vui lòng tải lên ít nhất 1 hình ảnh khám sức khỏe!', 'warning');
+      return;
+    }
     setSubmitting(true);
     try {
       const recordPayload = {
@@ -525,6 +569,8 @@ export default function QuanLyThuCung() {
         benhLy: medicalForm.benhLy,
         ketLuan: medicalForm.ketLuan,
         duDieuKienNhanNuoi: medicalForm.ketLuan === 'DU_DIEU_KIEN',
+        duongDanAnh: cleanedImages.join(','),
+        hinhAnhs: cleanedImages,
         ghiChu: medicalForm.ghiChu
       };
       const res = addHealthRecord
@@ -1330,19 +1376,50 @@ export default function QuanLyThuCung() {
                 {medicalHistory.length === 0 ? (
                   <p className="text-xs text-slate-500">Chưa có lịch sử khám.</p>
                 ) : (
-                  medicalHistory.map((record) => (
-                    <div key={record.id} className="rounded-lg bg-white border border-slate-200 p-3 text-xs space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <strong className="text-slate-800">
-                          {formatDateTime(record.ngayKiemTra) || '—'}
-                        </strong>
-                        <StatusBadge status={record.ketLuan || record.trangThai} />
+                  medicalHistory.map((record) => {
+                    const recordImages = extractMedicalImages(record);
+                    return (
+                      <div key={record.id} className="rounded-lg bg-white border border-slate-200 p-3 text-xs space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <strong className="text-slate-800">
+                            {formatDateTime(record.ngayKiemTra) || '—'}
+                          </strong>
+                          <StatusBadge status={record.ketLuan || record.trangThai} />
+                        </div>
+                        <p><span className="font-semibold">Tình trạng:</span> {record.tinhTrangSucKhoe || '—'}</p>
+                        <p><span className="font-semibold">Bệnh lý:</span> {record.benhLy || 'Không có'}</p>
+                        {record.ghiChu && <p><span className="font-semibold">Ghi chú:</span> {record.ghiChu}</p>}
+                        {recordImages.length > 0 && (
+                          <div className="pt-1.5">
+                            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                              {recordImages.map((imgUrl, idx) => (
+                                <button
+                                  key={`${record.id}-img-${idx}`}
+                                  type="button"
+                                  onClick={() => setLightbox({
+                                    images: recordImages,
+                                    index: idx,
+                                    title: `Hồ sơ y tế ${selectedPet?.tenThuCung || ''} · ${formatDateTime(record.ngayKiemTra) || ''}`
+                                  })}
+                                  className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-emerald-500 transition cursor-zoom-in"
+                                  title="Bấm để xem chi tiết ảnh"
+                                >
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Ảnh khám ${idx + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 flex items-center justify-center transition-colors">
+                                    <ZoomIn className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      <p><span className="font-semibold">Tình trạng:</span> {record.tinhTrangSucKhoe || '—'}</p>
-                      <p><span className="font-semibold">Bệnh lý:</span> {record.benhLy || 'Không có'}</p>
-                      {record.ghiChu && <p><span className="font-semibold">Ghi chú:</span> {record.ghiChu}</p>}
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </details>
@@ -1536,6 +1613,60 @@ export default function QuanLyThuCung() {
               )}
 
               <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold text-slate-700">
+                    Hình ảnh khám sức khỏe * {medicalForm.hinhAnhs?.length > 0 && <span className="text-xs font-normal text-slate-500">({medicalForm.hinhAnhs.length} ảnh)</span>}
+                  </label>
+                </div>
+                <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 px-4 py-3 text-xs font-medium text-slate-600 cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/30 transition">
+                  <Upload className="w-4 h-4 text-emerald-600" />
+                  <span>{uploadingMedicalImages ? 'Đang tải ảnh lên...' : 'Chọn hình ảnh khám (có thể chọn nhiều ảnh)'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleUploadMedicalImages}
+                    disabled={uploadingMedicalImages}
+                    className="hidden"
+                  />
+                </label>
+                {medicalForm.hinhAnhs?.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-2.5">
+                    {medicalForm.hinhAnhs.map((imgUrl, idx) => (
+                      <div key={`${imgUrl}-${idx}`} className="relative aspect-square">
+                        <button
+                          type="button"
+                          onClick={() => setLightbox({
+                            images: medicalForm.hinhAnhs,
+                            index: idx,
+                            title: `Ảnh khám sức khỏe ${selectedPet?.tenThuCung || ''}`
+                          })}
+                          className="group w-full h-full rounded-lg overflow-hidden border border-slate-200 hover:border-emerald-500 transition cursor-zoom-in block"
+                          title="Bấm để xem ảnh lớn"
+                        >
+                          <img src={imgUrl} alt={`Ảnh khám ${idx + 1}`} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 flex items-center justify-center transition-colors">
+                            <ZoomIn className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMedicalForm((curr) => ({
+                            ...curr,
+                            hinhAnhs: (curr.hinhAnhs || []).filter((_, i) => i !== idx)
+                          }))}
+                          className="absolute -top-1.5 -right-1.5 rounded-full bg-red-600 hover:bg-red-700 p-1 text-white shadow transition"
+                          title="Xóa ảnh"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
                 <label className="block font-semibold text-slate-700 mb-1">
                   {medicalForm.ketLuan === 'DA_MAT' ? 'Ghi chú / Nguyên nhân xác nhận *' : 'Ghi chú'}
                 </label>
@@ -1553,7 +1684,7 @@ export default function QuanLyThuCung() {
                 <button type="button" onClick={() => setIsMedicalModalOpen(false)} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-medium text-xs transition">
                   Hủy
                 </button>
-                <button type="submit" disabled={submitting} className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs shadow-xs transition disabled:opacity-50">
+                <button type="submit" disabled={submitting || uploadingMedicalImages} className="inline-flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs shadow-xs transition disabled:opacity-50">
                   <Stethoscope className="w-3.5 h-3.5" />
                   {submitting ? 'Đang lưu...' : 'Lưu hồ sơ'}
                 </button>
@@ -1578,6 +1709,7 @@ export default function QuanLyThuCung() {
                   const vaccinationsOnDate = vaccinationHistory.filter((vaccination) =>
                     getDateKey(vaccination.ngayTiem) === checkDate
                   );
+                  const recordImages = extractMedicalImages(record);
                   return (
                     <div key={record.id} className="rounded-xl border border-slate-200 p-4 space-y-2 text-sm">
                       <div className="flex items-center justify-between gap-3">
@@ -1590,6 +1722,37 @@ export default function QuanLyThuCung() {
                       <p><span className="font-semibold">Bệnh lý:</span> {record.benhLy || 'Không có'}</p>
                       <p><span className="font-semibold">Cân nặng:</span> {record.canNang ? `${record.canNang} kg` : '—'}</p>
                       {record.ghiChu && <p><span className="font-semibold">Ghi chú:</span> {record.ghiChu}</p>}
+                      {recordImages.length > 0 && (
+                        <div className="pt-1">
+                          <p className="text-xs font-semibold text-slate-700 mb-1.5">
+                            Hình ảnh khám ({recordImages.length} ảnh):
+                          </p>
+                          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                            {recordImages.map((imgUrl, idx) => (
+                              <button
+                                key={`${record.id}-hist-img-${idx}`}
+                                type="button"
+                                onClick={() => setLightbox({
+                                  images: recordImages,
+                                  index: idx,
+                                  title: `Lịch sử y tế ${selectedPet?.tenThuCung || ''} · ${formatDateTime(record.ngayKiemTra) || ''}`
+                                })}
+                                className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-emerald-500 transition cursor-zoom-in"
+                                title="Bấm để xem chi tiết ảnh"
+                              >
+                                <img
+                                  src={imgUrl}
+                                  alt={`Ảnh khám ${idx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 flex items-center justify-center transition-colors">
+                                  <ZoomIn className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {vaccinationsOnDate.length > 0 && (
                         <div className="mt-2 rounded-lg border border-sky-100 bg-sky-50/60 p-2.5 text-xs">
                           <p className="flex items-center gap-1.5 font-semibold text-sky-800">

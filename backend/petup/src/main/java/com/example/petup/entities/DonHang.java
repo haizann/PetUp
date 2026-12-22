@@ -68,13 +68,6 @@ public class DonHang {
     @Column(name = "thoi_gian_thanh_toan")
     private LocalDateTime thoiGianThanhToan;
 
-    @Column(name = "khach_da_chuyen_khoan")
-    @Builder.Default
-    private Boolean khachDaChuyenKhoan = false;
-
-    @Column(name = "anh_minh_chung_thanh_toan", length = 500)
-    private String anhMinhChungThanhToan;
-
     @Column(name = "anh_minh_chung_giao_hang", length = 500)
     private String anhMinhChungGiaoHang;
 

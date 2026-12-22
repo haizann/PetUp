@@ -49,11 +49,10 @@ export default function TrangQuyenGop({ donations = [], currentUser, onRefreshDo
   const [submitting, setSubmitting] = useState(false);
 
   const amount = customAmount ? Number(customAmount) : selectedAmount;
-  const confirmedDonations = donations.filter((item) => item.trangThai === 'DA_XAC_NHAN');
-  const totalRaised = confirmedDonations.reduce((sum, item) => sum + (Number(item.soTien) || 0), 0);
+  const totalRaised = donations.reduce((sum, item) => sum + (Number(item.soTien) || 0), 0);
   const recentDonations = useMemo(() => donations.slice(0, 8), [donations]);
 
-  const handleStartNcbDonation = async (event) => {
+  const handleStartNcbDonation = (event) => {
     event.preventDefault();
     setFormError('');
     if (!donorName.trim()) {
@@ -70,33 +69,13 @@ export default function TrangQuyenGop({ donations = [], currentUser, onRefreshDo
       return showToast?.(phoneErr, 'error');
     }
 
-    setSubmitting(true);
-    try {
-      const result = await apiClient.createDonation({
-        hoTen: donorName.trim(),
-        soDienThoai: donorPhone.trim(),
-        loaiUngHo: 'TIEN',
-        soTien: amount,
-        noiDungUngHo: donorNote.trim() || 'Ủng hộ quỹ cứu trợ PetUp',
-        phuongThuc: 'NCB'
-      });
-
-      if (!result.success || !result.data?.id) {
-        const msg = result.message || 'Không thể khởi tạo giao dịch quyên góp.';
-        setFormError(msg);
-        showToast?.(msg, 'error');
-        return;
-      }
-
-      setPendingDonation({
-        id: result.data.id,
-        amount,
-        name: donorName.trim()
-      });
-      setStep(2);
-    } finally {
-      setSubmitting(false);
-    }
+    setPendingDonation({
+      amount,
+      name: donorName.trim(),
+      phone: donorPhone.trim(),
+      note: donorNote.trim() || 'Ủng hộ quỹ cứu trợ PetUp'
+    });
+    setStep(2);
   };
 
   const handleCardContinue = (e) => {
@@ -129,7 +108,7 @@ export default function TrangQuyenGop({ donations = [], currentUser, onRefreshDo
   const handleConfirmOtp = async (e) => {
     e.preventDefault();
     setFormError('');
-    if (!pendingDonation?.id) return;
+    if (!pendingDonation) return;
     if (!/^\d{6}$/.test(maOtp.trim())) {
       setFormError('Vui lòng nhập mã xác thực OTP gồm 6 chữ số.');
       return;
@@ -137,11 +116,19 @@ export default function TrangQuyenGop({ donations = [], currentUser, onRefreshDo
 
     setSubmitting(true);
     try {
-      const res = await apiClient.payDonationWithNcb(pendingDonation.id, {
-        soThe: soThe.replace(/[\s-]/g, '').trim(),
-        tenChuThe: tenChuThe.trim().toUpperCase(),
-        ngayPhatHanh: ngayPhatHanh.trim(),
-        maOtp: maOtp.trim()
+      const res = await apiClient.createDonation({
+        hoTen: pendingDonation.name,
+        soDienThoai: pendingDonation.phone,
+        loaiUngHo: 'TIEN',
+        soTien: pendingDonation.amount,
+        noiDungUngHo: pendingDonation.note,
+        phuongThuc: 'NCB',
+        ncbPayment: {
+          soThe: soThe.replace(/[\s-]/g, '').trim(),
+          tenChuThe: tenChuThe.trim().toUpperCase(),
+          ngayPhatHanh: ngayPhatHanh.trim(),
+          maOtp: maOtp.trim()
+        }
       });
 
       if (res.success && res.data) {
@@ -525,8 +512,8 @@ export default function TrangQuyenGop({ donations = [], currentUser, onRefreshDo
           <h2>Danh sách đóng góp gần đây</h2>
         </div>
         <div className="donation-real-stats">
-          <div><ShieldCheck size={22} /><strong>{totalRaised ? `${totalRaised.toLocaleString('vi-VN')} ₫` : '0 ₫'}</strong><span>Tổng tiền đã xác nhận</span></div>
-          <div><Heart size={22} /><strong>{confirmedDonations.length || 0}</strong><span>Lượt quyên góp</span></div>
+          <div><ShieldCheck size={22} /><strong>{totalRaised ? `${totalRaised.toLocaleString('vi-VN')} ₫` : '0 ₫'}</strong><span>Tổng quỹ đã quyên góp</span></div>
+          <div><Heart size={22} /><strong>{donations.length || 0}</strong><span>Lượt quyên góp</span></div>
         </div>
         <div className="donation-history">
           {recentDonations.length === 0 ? (
@@ -536,7 +523,7 @@ export default function TrangQuyenGop({ donations = [], currentUser, onRefreshDo
               <div key={item.id}>
                 <span>{item.hoTen || 'Nhà hảo tâm'}</span>
                 <b>{Number(item.soTien) ? `${Number(item.soTien).toLocaleString('vi-VN')} ₫` : 'Hiện vật'}</b>
-                <small>{item.trangThai === 'DA_XAC_NHAN' ? 'Đã xác nhận' : 'Chờ xác nhận'}</small>
+                <small>{item.ngayUngHo ? new Date(item.ngayUngHo).toLocaleDateString('vi-VN') : ''}</small>
               </div>
             ))
           )}

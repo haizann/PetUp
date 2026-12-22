@@ -122,27 +122,19 @@ public class PhieuBanGiaoServiceImpl implements PhieuBanGiaoService {
                 nguoiBanGiaoId,
                 request.getNgayBanGiaoThucTe(),
                 request.getDuongDanAnh(),
-                request.getAnhBanGiaoSanPham(),
                 ghiChuBanGiao);
     }
 
     @Override
     @Transactional
     public PhieuBanGiaoResponse xacNhanBanGiao(UUID id, UUID nguoiBanGiaoId, String duongDanAnh, String ghiChu) {
-        return xacNhanBanGiao(id, nguoiBanGiaoId, LocalDateTime.now(), duongDanAnh, null, ghiChu);
+        return xacNhanBanGiao(id, nguoiBanGiaoId, LocalDateTime.now(), duongDanAnh, ghiChu);
     }
 
     @Override
     @Transactional
     public PhieuBanGiaoResponse xacNhanBanGiao(UUID idOrHoSoId, UUID nguoiBanGiaoId, LocalDateTime ngayBanGiaoThucTe,
             String duongDanAnh, String ghiChuBanGiao) {
-        return xacNhanBanGiao(idOrHoSoId, nguoiBanGiaoId, ngayBanGiaoThucTe, duongDanAnh, null, ghiChuBanGiao);
-    }
-
-    @Override
-    @Transactional
-    public PhieuBanGiaoResponse xacNhanBanGiao(UUID idOrHoSoId, UUID nguoiBanGiaoId, LocalDateTime ngayBanGiaoThucTe,
-            String duongDanAnh, String anhBanGiaoSanPham, String ghiChuBanGiao) {
         // Hỗ trợ tìm theo phieuBanGiaoId hoặc hoSoNhanNuoiId
         Optional<PhieuBanGiao> phieuOpt = phieuBanGiaoRepository.findById(idOrHoSoId);
         HoSoNhanNuoi hoSo;
@@ -199,9 +191,6 @@ public class PhieuBanGiaoServiceImpl implements PhieuBanGiaoService {
 
         LocalDateTime thoiDiemBanGiaoThucTe = ngayBanGiaoThucTe != null ? ngayBanGiaoThucTe : LocalDateTime.now();
         String trimmedNote = (ghiChuBanGiao != null && !ghiChuBanGiao.trim().isEmpty()) ? ghiChuBanGiao.trim() : null;
-        String trimmedProductPhoto = (anhBanGiaoSanPham != null && !anhBanGiaoSanPham.trim().isEmpty())
-                ? anhBanGiaoSanPham.trim()
-                : null;
 
         // 3. Cập nhật phiếu bàn giao thú cưng sang TrangThaiBanGiao.DA_BAN_GIAO
         // (Đơn hàng mua kèm được xử lý độc lập tại Quản lý Đơn hàng bởi NHAN_VIEN_CUA_HANG / QUAN_LY)
@@ -212,9 +201,6 @@ public class PhieuBanGiaoServiceImpl implements PhieuBanGiaoService {
         }
         if (duongDanAnh != null && !duongDanAnh.trim().isEmpty()) {
             phieu.setDuongDanAnh(duongDanAnh.trim());
-        }
-        if (trimmedProductPhoto != null) {
-            phieu.setAnhBanGiaoSanPham(trimmedProductPhoto);
         }
         if (trimmedNote != null) {
             phieu.setGhiChu(trimmedNote);
@@ -387,7 +373,8 @@ public class PhieuBanGiaoServiceImpl implements PhieuBanGiaoService {
     public Page<PhieuBanGiaoResponse> filterAdmin(String keyword, TrangThaiBanGiao trangThai, Pageable pageable) {
         Specification<PhieuBanGiao> specification = (root, query, builder) -> {
             Join<PhieuBanGiao, HoSoNhanNuoi> hoSoJoin = root.join("hoSoNhanNuoi", JoinType.LEFT);
-            Join<HoSoNhanNuoi, ThuCung> thuCungJoin = hoSoJoin.join("thuCung", JoinType.LEFT);
+            Join<HoSoNhanNuoi, BaiDangNhanNuoi> baiDangJoin = hoSoJoin.join("baiDang", JoinType.LEFT);
+            Join<BaiDangNhanNuoi, ThuCung> thuCungJoin = baiDangJoin.join("thuCung", JoinType.LEFT);
             Join<HoSoNhanNuoi, NguoiDung> nguoiDungJoin = hoSoJoin.join("nguoiDung", JoinType.LEFT);
             List<Predicate> predicates = new ArrayList<>();
 
@@ -507,13 +494,9 @@ public class PhieuBanGiaoServiceImpl implements PhieuBanGiaoService {
     }
 
     private ThuCung resolveThuCung(HoSoNhanNuoi hs) {
-        if (hs == null)
+        if (hs == null || hs.getBaiDang() == null)
             return null;
-        if (hs.getThuCung() != null)
-            return hs.getThuCung();
-        if (hs.getBaiDang() != null)
-            return hs.getBaiDang().getThuCung();
-        return null;
+        return hs.getBaiDang().getThuCung();
     }
 
     private PhieuBanGiaoResponse toResponse(PhieuBanGiao p) {
@@ -591,7 +574,6 @@ public class PhieuBanGiaoServiceImpl implements PhieuBanGiaoService {
                 .tenNguoiHuy(nguoiHuyEntity != null ? nguoiHuyEntity.getHoTen() : null)
                 .tenNguoiDuyet(nguoiDuyetEntity != null ? nguoiDuyetEntity.getHoTen() : null)
                 .duongDanAnh(p != null ? p.getDuongDanAnh() : null)
-                .anhBanGiaoSanPham(p != null ? p.getAnhBanGiaoSanPham() : null)
                 .ghiChu(ghiChu)
                 .ghiChuBanGiao(ghiChuBanGiao)
                 .lyDoHuy(lyDoHuy)

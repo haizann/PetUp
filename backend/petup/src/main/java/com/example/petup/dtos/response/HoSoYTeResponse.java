@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -25,5 +26,6 @@ public class HoSoYTeResponse {
     private Boolean duDieuKienNhanNuoi;
     private LocalDateTime ngayKiemTra;
     private String duongDanAnh;
+    private List<String> hinhAnhs;
     private String ghiChu;
 }

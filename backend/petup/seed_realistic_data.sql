@@ -270,15 +270,15 @@ SET @hs_milo := UUID_TO_BIN('cefb9fb7-a39d-40c0-aadc-06b895b218d4');
 SET @hs_caphe := UUID_TO_BIN('eb26cf49-9db1-4977-84a5-1f243d8abc38');
 SET @hs_sua := UUID_TO_BIN('6be57b9d-dadd-4c10-8599-8761ed4caf6a');
 
-INSERT INTO ho_so_nhan_nuoi (id, nguoi_dung_id, bai_dang_id, thu_cung_id, ly_do, trang_thai, ngay_gui, ngay_duyet, nguoi_duyet_id, ly_do_huy) VALUES
-(@hs_miumiu, @u_khachhang, @bd_miumiu, @pet_miumiu, 'Gia đình mình rất yêu mèo, nhà có sân rộng và lưới ban công đầy đủ. Mong đón bé Miu Miu về làm bạn lâu dài.', 'DA_BAN_GIAO', '2026-10-08 09:30:00', '2026-10-10 14:00:00', @u_quanly, NULL),
-(@hs_vangoi, @u_minhanh, @bd_vangoi, @pet_vangoi, 'Nhà riêng có sân vườn thoáng mát, cả nhà đều yêu chó ta và có kinh nghiệm nuôi chó hơn 5 năm.', 'DA_BAN_GIAO', '2026-09-28 11:00:00', '2026-10-01 09:30:00', @u_quanly, NULL),
-(@hs_xu, @u_hoangnam, @bd_xu, @pet_xu, 'Mình làm việc từ xa nên có nhiều thời gian ở nhà chăm sóc bé Xù lớn tuổi, mong mang lại tuổi già bình yên cho bé.', 'DA_BAN_GIAO', '2026-08-29 15:20:00', '2026-09-01 10:00:00', @u_quanly, NULL),
-(@hs_bong, @u_khachhang, @bd_bong, @pet_bong, 'Bé Miu Miu ở nhà rất hòa đồng, gia đình muốn đón thêm Bé Bông về làm bạn để hai bé chơi cùng nhau.', 'DA_DUYET', '2026-12-08 10:15:00', '2026-12-10 16:00:00', @u_quanly, NULL),
-(@hs_mochi, @u_thaochi, @bd_mochi, @pet_mochi, 'Mình ở căn hộ đã lắp lưới an toàn toàn bộ ban công, có kinh nghiệm nuôi mèo 2 năm và làm việc giờ hành chính ổn định.', 'DA_DUYET', '2026-12-09 14:40:00', '2026-12-11 09:20:00', @u_quanly, NULL),
-(@hs_milo, @u_quocbao, @bd_milo, @pet_milo, 'Nhà mình ở Ngũ Hành Sơn gần biển, buổi sáng hay chạy bộ nên muốn đón bé Milo về cùng đồng hành.', 'CHO_DUYET', '2026-12-12 08:50:00', NULL, NULL, NULL),
-(@hs_caphe, @u_lanphuong, @bd_caphe, @pet_caphe, 'Gia đình mình có hai bé nhỏ rất thích chó Corgi, ông bà ở nhà cả ngày nên luôn có người chăm sóc bé Cà Phê.', 'CHO_DUYET', '2026-12-13 09:10:00', NULL, NULL, NULL),
-(@hs_sua, @u_quocbao, @bd_sua, @pet_sua, 'Muốn nuôi thêm một bé mèo con ở phòng trọ.', 'TU_CHOI', '2026-11-26 17:00:00', '2026-11-28 11:00:00', @u_quanly, 'Phòng trọ hiện chưa có xác nhận đồng ý nuôi thú cưng từ chủ nhà và chưa lắp lưới ban công.');
+INSERT INTO ho_so_nhan_nuoi (id, nguoi_dung_id, bai_dang_id, ly_do, trang_thai, ngay_gui, ngay_duyet, nguoi_duyet_id, ly_do_huy) VALUES
+(@hs_miumiu, @u_khachhang, @bd_miumiu, 'Gia đình mình rất yêu mèo, nhà có sân rộng và lưới ban công đầy đủ. Mong đón bé Miu Miu về làm bạn lâu dài.', 'DA_BAN_GIAO', '2026-10-08 09:30:00', '2026-10-10 14:00:00', @u_quanly, NULL),
+(@hs_vangoi, @u_minhanh, @bd_vangoi, 'Nhà riêng có sân vườn thoáng mát, cả nhà đều yêu chó ta và có kinh nghiệm nuôi chó hơn 5 năm.', 'DA_BAN_GIAO', '2026-09-28 11:00:00', '2026-10-01 09:30:00', @u_quanly, NULL),
+(@hs_xu, @u_hoangnam, @bd_xu, 'Mình làm việc từ xa nên có nhiều thời gian ở nhà chăm sóc bé Xù lớn tuổi, mong mang lại tuổi già bình yên cho bé.', 'DA_BAN_GIAO', '2026-08-29 15:20:00', '2026-09-01 10:00:00', @u_quanly, NULL),
+(@hs_bong, @u_khachhang, @bd_bong, 'Bé Miu Miu ở nhà rất hòa đồng, gia đình muốn đón thêm Bé Bông về làm bạn để hai bé chơi cùng nhau.', 'DA_DUYET', '2026-12-08 10:15:00', '2026-12-10 16:00:00', @u_quanly, NULL),
+(@hs_mochi, @u_thaochi, @bd_mochi, 'Mình ở căn hộ đã lắp lưới an toàn toàn bộ ban công, có kinh nghiệm nuôi mèo 2 năm và làm việc giờ hành chính ổn định.', 'DA_DUYET', '2026-12-09 14:40:00', '2026-12-11 09:20:00', @u_quanly, NULL),
+(@hs_milo, @u_quocbao, @bd_milo, 'Nhà mình ở Ngũ Hành Sơn gần biển, buổi sáng hay chạy bộ nên muốn đón bé Milo về cùng đồng hành.', 'CHO_DUYET', '2026-12-12 08:50:00', NULL, NULL, NULL),
+(@hs_caphe, @u_lanphuong, @bd_caphe, 'Gia đình mình có hai bé nhỏ rất thích chó Corgi, ông bà ở nhà cả ngày nên luôn có người chăm sóc bé Cà Phê.', 'CHO_DUYET', '2026-12-13 09:10:00', NULL, NULL, NULL),
+(@hs_sua, @u_quocbao, @bd_sua, 'Muốn nuôi thêm một bé mèo con ở phòng trọ.', 'TU_CHOI', '2026-11-26 17:00:00', '2026-11-28 11:00:00', @u_quanly, 'Phòng trọ hiện chưa có xác nhận đồng ý nuôi thú cưng từ chủ nhà và chưa lắp lưới ban công.');
 
 -- Phiếu khảo sát & Câu trả lời cho các hồ sơ
 SET @pks_1 := UUID_TO_BIN('122872cf-4c93-447e-84cf-215ab9fde6bb');
@@ -358,18 +358,18 @@ SET @bc_xu_1 := UUID_TO_BIN('50869ad0-b801-4509-bbf8-a9a0091d5f86');
 SET @bc_xu_2 := UUID_TO_BIN('b701f2b5-e40c-45ce-9e1f-93686450582a');
 SET @bc_xu_3 := UUID_TO_BIN('9133b3b6-2b75-437a-8838-7f71186180f7');
 
-INSERT INTO bao_cao (id, ho_so_nhan_nuoi_id, lan_bao_cao, han_bao_cao, ngay_nop, can_nang, tinh_trang_suc_khoe, tinh_trang_an_uong, tinh_trang_sinh_hoat, tinh_trang_benh_ly, noi_dung_cham_soc, ghi_chu, da_khoa, ngay_xac_nhan, nguoi_xac_nhan_id) VALUES
-(@bc_miu_1, @hs_miumiu, 1, '2026-11-13 10:00:00', '2026-11-13 18:20:00', 4.10, 'BINH_THUONG', 'Ăn hạt Royal Canin và pate rất ngon miệng', 'Chơi đùa vui vẻ, ngủ đúng giờ, đi vệ sinh đúng khay cát', 'Không có', 'Sau 1 tháng về nhà mới, Miu Miu đã quen hoàn toàn với mọi người, tăng 200g và lông mượt hơn nhiều.', 'Bé rất thích phơi nắng buổi sáng.', 0, '2026-11-14 09:00:00', @u_quanly),
-(@bc_miu_2, @hs_miumiu, 2, '2026-12-13 10:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL),
-(@bc_miu_3, @hs_miumiu, 3, '2027-01-12 10:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL),
+INSERT INTO bao_cao (id, ho_so_nhan_nuoi_id, lan_bao_cao, han_bao_cao, ngay_nop, can_nang, tinh_trang_suc_khoe, tinh_trang_an_uong, tinh_trang_sinh_hoat, tinh_trang_benh_ly, noi_dung_cham_soc, ghi_chu, da_khoa) VALUES
+(@bc_miu_1, @hs_miumiu, 1, '2026-11-13 10:00:00', '2026-11-13 18:20:00', 4.10, 'BINH_THUONG', 'Ăn hạt Royal Canin và pate rất ngon miệng', 'Chơi đùa vui vẻ, ngủ đúng giờ, đi vệ sinh đúng khay cát', 'Không có', 'Sau 1 tháng về nhà mới, Miu Miu đã quen hoàn toàn với mọi người, tăng 200g và lông mượt hơn nhiều.', 'Bé rất thích phơi nắng buổi sáng.', 0),
+(@bc_miu_2, @hs_miumiu, 2, '2026-12-13 10:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0),
+(@bc_miu_3, @hs_miumiu, 3, '2027-01-12 10:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0),
 
-(@bc_vang_1, @hs_vangoi, 1, '2026-11-03 15:00:00', '2026-11-03 19:00:00', 11.60, 'BINH_THUONG', 'Ăn ngày 2 bữa hạt trộn ức gà luộc', 'Chạy nhảy khỏe mạnh ngoài sân, biết bắt tay', 'Không có', 'Vàng Ơi hòa nhập cực nhanh, tối nào cũng ra cổng đón chủ đi làm về.', NULL, 0, '2026-11-04 08:45:00', @u_quanly),
-(@bc_vang_2, @hs_vangoi, 2, '2026-12-03 15:00:00', '2026-12-11 20:15:00', 12.10, 'BINH_THUONG', 'Ăn khỏe, uống đủ nước, mới tẩy giun định kỳ', 'Rất hoạt bát, thích đi dạo biển mỗi cuối tuần', 'Không có', 'Tháng thứ 2 bé tăng cân đều, lông vàng bóng mượt, vừa tắm spa cắt móng xong.', 'Xin lỗi trung tâm vì đợt rồi nhà mình bận nên gửi trễ vài ngày ạ.', 0, NULL, NULL),
-(@bc_vang_3, @hs_vangoi, 3, '2027-01-02 15:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL),
+(@bc_vang_1, @hs_vangoi, 1, '2026-11-03 15:00:00', '2026-11-03 19:00:00', 11.60, 'BINH_THUONG', 'Ăn ngày 2 bữa hạt trộn ức gà luộc', 'Chạy nhảy khỏe mạnh ngoài sân, biết bắt tay', 'Không có', 'Vàng Ơi hòa nhập cực nhanh, tối nào cũng ra cổng đón chủ đi làm về.', NULL, 0),
+(@bc_vang_2, @hs_vangoi, 2, '2026-12-03 15:00:00', '2026-12-11 20:15:00', 12.10, 'BINH_THUONG', 'Ăn khỏe, uống đủ nước, mới tẩy giun định kỳ', 'Rất hoạt bát, thích đi dạo biển mỗi cuối tuần', 'Không có', 'Tháng thứ 2 bé tăng cân đều, lông vàng bóng mượt, vừa tắm spa cắt móng xong.', 'Xin lỗi trung tâm vì đợt rồi nhà mình bận nên gửi trễ vài ngày ạ.', 0),
+(@bc_vang_3, @hs_vangoi, 3, '2027-01-02 15:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0),
 
-(@bc_xu_1, @hs_xu, 1, '2026-10-04 10:00:00', '2026-10-04 16:00:00', 5.50, 'BINH_THUONG', 'Ăn hạt mềm ngâm nước ấm rất đều', 'Ngủ ngon, đi dạo nhẹ quanh nhà mỗi chiều', 'Không có', 'Bé Xù đã quen giường mới, rất ngoan và quấn chủ.', NULL, 0, '2026-10-05 09:00:00', @u_quanly),
-(@bc_xu_2, @hs_xu, 2, '2026-11-03 10:00:00', '2026-11-03 17:30:00', 5.60, 'BINH_THUONG', 'Ăn tốt, bổ sung dầu cá Omega-3 hằng ngày', 'Tinh thần vui vẻ, lông trắng sạch sẽ', 'Không có', 'Đã đưa bé đi kiểm tra răng miệng định kỳ tại phòng khám, bác sĩ khen chăm tốt.', NULL, 0, '2026-11-04 10:00:00', @u_quanly),
-(@bc_xu_3, @hs_xu, 3, '2026-12-03 10:00:00', '2026-12-03 19:45:00', 5.65, 'BINH_THUONG', 'Ăn uống ổn định, duy trì cân nặng lý tưởng', 'Khỏe mạnh, hạnh phúc cùng gia đình', 'Không có', 'Hoàn thành 90 ngày đồng hành cùng PetUp, cảm ơn trung tâm đã kết nối gia đình mình với bé Xù!', NULL, 0, '2026-12-04 09:30:00', @u_quanly);
+(@bc_xu_1, @hs_xu, 1, '2026-10-04 10:00:00', '2026-10-04 16:00:00', 5.50, 'BINH_THUONG', 'Ăn hạt mềm ngâm nước ấm rất đều', 'Ngủ ngon, đi dạo nhẹ quanh nhà mỗi chiều', 'Không có', 'Bé Xù đã quen giường mới, rất ngoan và quấn chủ.', NULL, 0),
+(@bc_xu_2, @hs_xu, 2, '2026-11-03 10:00:00', '2026-11-03 17:30:00', 5.60, 'BINH_THUONG', 'Ăn tốt, bổ sung dầu cá Omega-3 hằng ngày', 'Tinh thần vui vẻ, lông trắng sạch sẽ', 'Không có', 'Đã đưa bé đi kiểm tra răng miệng định kỳ tại phòng khám, bác sĩ khen chăm tốt.', NULL, 0),
+(@bc_xu_3, @hs_xu, 3, '2026-12-03 10:00:00', '2026-12-03 19:45:00', 5.65, 'BINH_THUONG', 'Ăn uống ổn định, duy trì cân nặng lý tưởng', 'Khỏe mạnh, hạnh phúc cùng gia đình', 'Không có', 'Hoàn thành 90 ngày đồng hành cùng PetUp, cảm ơn trung tâm đã kết nối gia đình mình với bé Xù!', NULL, 0);
 
 INSERT INTO hinh_anh_bao_cao (id, bao_cao_id, duong_dan_anh, thu_tu) VALUES
 (UUID_TO_BIN(UUID()), @bc_miu_1, 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=900&q=85', 1),
@@ -517,25 +517,25 @@ SET @dh_7 := UUID_TO_BIN('d116c627-4cc7-4207-bf2a-01c10c5c742d');
 SET @dh_8 := UUID_TO_BIN('a9c89b20-67bd-4bdf-9c4d-b2cc9d2bcbae');
 SET @dh_9 := UUID_TO_BIN('4584a695-cc04-4c5f-b475-97b9cca97aab');
 
-INSERT INTO don_hang (id, nguoi_dung_id, ho_so_nhan_nuoi_id, ngay_dat, tong_tien, phuong_thuc_thanh_toan, trang_thai_thanh_toan, thoi_gian_thanh_toan, khach_da_chuyen_khoan, phuong_thuc_nhan, loai_don_hang, dia_chi_giao_hang, trang_thai, ghi_chu, anh_minh_chung_giao_hang) VALUES
+INSERT INTO don_hang (id, nguoi_dung_id, ho_so_nhan_nuoi_id, ngay_dat, tong_tien, phuong_thuc_thanh_toan, trang_thai_thanh_toan, thoi_gian_thanh_toan, phuong_thuc_nhan, loai_don_hang, dia_chi_giao_hang, trang_thai, ghi_chu, anh_minh_chung_giao_hang) VALUES
 -- 2 đơn CHO_XAC_NHAN (hiển thị badge + in đậm đầu bảng Quản Lý Đơn Hàng bên Admin)
-(@dh_1, @u_thaochi, NULL, '2026-12-13 09:20:00', 623500.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-12-13 09:20:00', 1, 'GIAO_HANG_TAN_NOI', 'DON_LE', '64 Điện Biên Phủ, Thanh Khê, Đà Nẵng', 'CHO_XAC_NHAN', 'Người nhận: Trần Thảo Chi - SĐT: 0935334455 | [Thanh toán NCB thành công]', NULL),
-(@dh_2, @u_quocbao, NULL, '2026-12-13 10:05:00', 451000.00, 'TIEN_MAT', 'CHUA_THANH_TOAN', NULL, 0, 'GIAO_HANG_TAN_NOI', 'DON_LE', '19 Lê Văn Hiến, Ngũ Hành Sơn, Đà Nẵng', 'CHO_XAC_NHAN', 'Người nhận: Đặng Quốc Bảo - SĐT: 0987445566 | Ghi chú: Giao giờ hành chính', NULL),
+(@dh_1, @u_thaochi, NULL, '2026-12-13 09:20:00', 623500.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-12-13 09:20:00', 'GIAO_HANG_TAN_NOI', 'DON_LE', '64 Điện Biên Phủ, Thanh Khê, Đà Nẵng', 'CHO_XAC_NHAN', 'Người nhận: Trần Thảo Chi - SĐT: 0935334455 | [Thanh toán NCB thành công]', NULL),
+(@dh_2, @u_quocbao, NULL, '2026-12-13 10:05:00', 451000.00, 'TIEN_MAT', 'CHUA_THANH_TOAN', NULL, 'GIAO_HANG_TAN_NOI', 'DON_LE', '19 Lê Văn Hiến, Ngũ Hành Sơn, Đà Nẵng', 'CHO_XAC_NHAN', 'Người nhận: Đặng Quốc Bảo - SĐT: 0987445566 | Ghi chú: Giao giờ hành chính', NULL),
 
 -- 2 đơn DANG_CHUAN_BI (1 đơn của khachhang -> hiện badge + in đậm đầu bảng bên User!)
-(@dh_3, @u_khachhang, @hs_bong, '2026-12-12 16:30:00', 621000.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-12-12 16:30:00', 1, 'NHAN_TAI_CUA_HANG', 'MUA_KEM_NHAN_NUOI', 'Trung tâm Cứu trợ & Cửa hàng PetUp Đà Nẵng (Quận Sơn Trà, TP. Đà Nẵng)', 'DANG_CHUAN_BI', 'Mua kèm đồ dùng đón Bé Bông | [Thanh toán NCB thành công]', NULL),
-(@dh_4, @u_lanphuong, NULL, '2026-12-12 11:15:00', 518500.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-12-12 11:15:00', 1, 'GIAO_HANG_TAN_NOI', 'DON_LE', '82 Cách Mạng Tháng 8, Cẩm Lệ, Đà Nẵng', 'DANG_CHUAN_BI', 'Người nhận: Võ Lan Phương - SĐT: 0978556677 | [Thanh toán NCB thành công]', NULL),
+(@dh_3, @u_khachhang, @hs_bong, '2026-12-12 16:30:00', 621000.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-12-12 16:30:00', 'NHAN_TAI_CUA_HANG', 'MUA_KEM_NHAN_NUOI', 'Trung tâm Cứu trợ & Cửa hàng PetUp Đà Nẵng (Quận Sơn Trà, TP. Đà Nẵng)', 'DANG_CHUAN_BI', 'Mua kèm đồ dùng đón Bé Bông | [Thanh toán NCB thành công]', NULL),
+(@dh_4, @u_lanphuong, NULL, '2026-12-12 11:15:00', 518500.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-12-12 11:15:00', 'GIAO_HANG_TAN_NOI', 'DON_LE', '82 Cách Mạng Tháng 8, Cẩm Lệ, Đà Nẵng', 'DANG_CHUAN_BI', 'Người nhận: Võ Lan Phương - SĐT: 0978556677 | [Thanh toán NCB thành công]', NULL),
 
 -- 1 đơn DANG_GIAO
-(@dh_5, @u_minhanh, NULL, '2026-12-11 14:20:00', 485000.00, 'TIEN_MAT', 'CHUA_THANH_TOAN', NULL, 0, 'GIAO_HANG_TAN_NOI', 'DON_LE', '125 Bạch Đằng, Hải Châu, Đà Nẵng', 'DANG_GIAO', 'Người nhận: Phạm Minh Anh - SĐT: 0905112233', NULL),
+(@dh_5, @u_minhanh, NULL, '2026-12-11 14:20:00', 485000.00, 'TIEN_MAT', 'CHUA_THANH_TOAN', NULL, 'GIAO_HANG_TAN_NOI', 'DON_LE', '125 Bạch Đằng, Hải Châu, Đà Nẵng', 'DANG_GIAO', 'Người nhận: Phạm Minh Anh - SĐT: 0905112233', NULL),
 
 -- 3 đơn DA_GIAO (tạo số liệu doanh thu thật đẹp cho Dashboard & Báo cáo)
-(@dh_6, @u_khachhang, @hs_miumiu, '2026-10-14 09:45:00', 595500.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-10-14 09:45:00', 1, 'NHAN_TAI_CUA_HANG', 'MUA_KEM_NHAN_NUOI', 'Trung tâm Cứu trợ & Cửa hàng PetUp Đà Nẵng (Quận Sơn Trà, TP. Đà Nẵng)', 'DA_GIAO', 'Nhận cùng bé Miu Miu tại trung tâm | [Thanh toán NCB thành công]', 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=800&q=80'),
-(@dh_7, @u_hoangnam, NULL, '2026-11-18 10:30:00', 796000.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-11-18 10:30:00', 1, 'GIAO_HANG_TAN_NOI', 'DON_LE', '28 Võ Nguyên Giáp, Sơn Trà, Đà Nẵng', 'DA_GIAO', 'Người nhận: Nguyễn Hoàng Nam - SĐT: 0914223344 | [Thanh toán NCB thành công]', 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=800&q=80'),
-(@dh_8, @u_minhanh, NULL, '2026-12-02 15:10:00', 560000.00, 'TIEN_MAT', 'DA_THANH_TOAN', '2026-12-03 10:00:00', 0, 'GIAO_HANG_TAN_NOI', 'DON_LE', '125 Bạch Đằng, Hải Châu, Đà Nẵng', 'DA_GIAO', 'Người nhận: Phạm Minh Anh - SĐT: 0905112233', 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=800&q=80'),
+(@dh_6, @u_khachhang, @hs_miumiu, '2026-10-14 09:45:00', 595500.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-10-14 09:45:00', 'NHAN_TAI_CUA_HANG', 'MUA_KEM_NHAN_NUOI', 'Trung tâm Cứu trợ & Cửa hàng PetUp Đà Nẵng (Quận Sơn Trà, TP. Đà Nẵng)', 'DA_GIAO', 'Nhận cùng bé Miu Miu tại trung tâm | [Thanh toán NCB thành công]', 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=800&q=80'),
+(@dh_7, @u_hoangnam, NULL, '2026-11-18 10:30:00', 796000.00, 'VN_PAY', 'DA_THANH_TOAN', '2026-11-18 10:30:00', 'GIAO_HANG_TAN_NOI', 'DON_LE', '28 Võ Nguyên Giáp, Sơn Trà, Đà Nẵng', 'DA_GIAO', 'Người nhận: Nguyễn Hoàng Nam - SĐT: 0914223344 | [Thanh toán NCB thành công]', 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=800&q=80'),
+(@dh_8, @u_minhanh, NULL, '2026-12-02 15:10:00', 560000.00, 'TIEN_MAT', 'DA_THANH_TOAN', '2026-12-03 10:00:00', 'GIAO_HANG_TAN_NOI', 'DON_LE', '125 Bạch Đằng, Hải Châu, Đà Nẵng', 'DA_GIAO', 'Người nhận: Phạm Minh Anh - SĐT: 0905112233', 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=800&q=80'),
 
 -- 1 đơn DA_HUY
-(@dh_9, @u_quocbao, NULL, '2026-12-05 18:00:00', 315000.00, 'TIEN_MAT', 'CHUA_THANH_TOAN', NULL, 0, 'GIAO_HANG_TAN_NOI', 'DON_LE', '19 Lê Văn Hiến, Ngũ Hành Sơn, Đà Nẵng', 'DA_HUY', 'Khách đặt nhầm kích thước lồng vận chuyển, đã hoàn tồn kho.', NULL);
+(@dh_9, @u_quocbao, NULL, '2026-12-05 18:00:00', 315000.00, 'TIEN_MAT', 'CHUA_THANH_TOAN', NULL, 'GIAO_HANG_TAN_NOI', 'DON_LE', '19 Lê Văn Hiến, Ngũ Hành Sơn, Đà Nẵng', 'DA_HUY', 'Khách đặt nhầm kích thước lồng vận chuyển, đã hoàn tồn kho.', NULL);
 
 INSERT INTO chi_tiet_don_hang (id, don_hang_id, san_pham_id, so_luong, gia_goc, phan_tram_giam, don_gia) VALUES
 -- DH 1: 1 x RC Indoor (373500) + 2 x Cát đậu nành (125000) = 623500
@@ -587,14 +587,14 @@ SET d.tong_tien = (
 -- ============================================================================
 -- 13. QUYÊN GÓP & ỦNG HỘ CỨU TRỢ (10 khoản: tiền & hiện vật)
 -- ============================================================================
-INSERT INTO don_ung_ho (id, nguoi_dung_id, ho_ten, so_dien_thoai, loai_ung_ho, so_tien, noi_dung_ung_ho, phuong_thuc, trang_thai, nguoi_xac_nhan_id, ngay_ung_ho, ghi_chu) VALUES
-(UUID_TO_BIN(UUID()), @u_khachhang, 'Lê Thu Hà', '0905678123', 'TIEN', 1500000.00, 'Ủng hộ quỹ điều trị và tiêm phòng cho các bé tại trung tâm PetUp Đà Nẵng.', 'NCB', 'DA_XAC_NHAN', @u_quanly, '2026-10-15 10:20:00', '[Thanh toán quyên góp NCB thành công]'),
-(UUID_TO_BIN(UUID()), @u_minhanh, 'Phạm Minh Anh', '0905112233', 'TIEN', 2000000.00, 'Gửi chút tấm lòng phụ trung tâm mua hạt và thuốc cho các bé mới cứu hộ.', 'NCB', 'DA_XAC_NHAN', @u_quanly, '2026-11-02 15:40:00', '[Thanh toán quyên góp NCB thành công]'),
-(UUID_TO_BIN(UUID()), @u_hoangnam, 'Nguyễn Hoàng Nam', '0914223344', 'TIEN', 3000000.00, 'Chúc các bé sớm khỏe mạnh và tìm được mái ấm yêu thương!', 'CHUYEN_KHOAN', 'DA_XAC_NHAN', @u_quanly, '2026-11-12 09:10:00', 'Đã đối soát sao kê MB Bank'),
-(UUID_TO_BIN(UUID()), NULL, 'Nhóm Tình Nguyện Yêu Thú Cưng Đà Nẵng', '0905998877', 'TIEN', 2500000.00, 'Đóng góp quỹ cứu trợ mùa mưa bão cho các bé chó mèo cơ nhỡ.', 'TIEN_MAT', 'DA_XAC_NHAN', @u_quanly, '2026-11-20 14:00:00', 'Trao trực tiếp tại văn phòng trung tâm'),
-(UUID_TO_BIN(UUID()), @u_thaochi, 'Trần Thảo Chi', '0935334455', 'TIEN', 500000.00, 'Góp nhỏ mua pate cho bé Na nhanh hồi phục nhé!', 'NCB', 'DA_XAC_NHAN', @u_quanly, '2026-12-06 11:25:00', '[Thanh toán quyên góp NCB thành công]'),
-(UUID_TO_BIN(UUID()), NULL, 'Nhà Hảo Tâm Ẩn Danh', NULL, 'TIEN', 1000000.00, 'Thương chúc đội ngũ cứu trợ PetUp nhiều sức khỏe.', 'NCB', 'DA_XAC_NHAN', @u_quanly, '2026-12-09 19:05:00', '[Thanh toán quyên góp NCB thành công]'),
-(UUID_TO_BIN(UUID()), NULL, 'Phòng Khám Thú Y Hải Châu', '0914887766', 'HIEN_VAT', NULL, 'Ủng hộ 40kg hạt cho chó trưởng thành, 20 hộp pate mèo và 15 lọ sữa tắm thảo dược.', 'TRUC_TIEP', 'DA_XAC_NHAN', @u_quanly, '2026-12-01 10:30:00', 'Đã tiếp nhận và nhập kho cứu trợ'),
-(UUID_TO_BIN(UUID()), @u_lanphuong, 'Võ Lan Phương', '0978556677', 'HIEN_VAT', NULL, 'Ủng hộ 10 tấm lót chuồng, 5 bát ăn inox và 6 túi cát đậu nành.', 'TRUC_TIEP', 'DA_XAC_NHAN', @u_quanly, '2026-12-10 16:15:00', 'Đã bàn giao cho nhân viên cứu trợ'),
-(UUID_TO_BIN(UUID()), @u_quocbao, 'Đặng Quốc Bảo', '0987445566', 'TIEN', 500000.00, 'Ủng hộ chi phí khám chữa bệnh cho các bé mới tiếp nhận.', 'CHUYEN_KHOAN', 'CHO_XAC_NHAN', NULL, '2026-12-13 08:40:00', 'Chờ quản lý đối soát chuyển khoản'),
-(UUID_TO_BIN(UUID()), NULL, 'CLB Sinh Viên Bách Khoa Đà Nẵng', '0935114477', 'HIEN_VAT', NULL, 'Đăng ký mang tặng 25kg hạt chó mèo và 20 khăn tắm cotton vào cuối tuần.', 'TRUC_TIEP', 'CHO_XAC_NHAN', NULL, '2026-12-13 10:15:00', 'Chờ tiếp nhận trực tiếp');
+INSERT INTO don_ung_ho (id, nguoi_dung_id, ho_ten, so_dien_thoai, loai_ung_ho, so_tien, noi_dung_ung_ho, phuong_thuc, nguoi_xac_nhan_id, ngay_ung_ho, ghi_chu) VALUES
+(UUID_TO_BIN(UUID()), @u_khachhang, 'Lê Thu Hà', '0905678123', 'TIEN', 1500000.00, 'Ủng hộ quỹ điều trị và tiêm phòng cho các bé tại trung tâm PetUp Đà Nẵng.', 'NCB', @u_quanly, '2026-10-15 10:20:00', '[Thanh toán quyên góp NCB thành công]'),
+(UUID_TO_BIN(UUID()), @u_minhanh, 'Phạm Minh Anh', '0905112233', 'TIEN', 2000000.00, 'Gửi chút tấm lòng phụ trung tâm mua hạt và thuốc cho các bé mới cứu hộ.', 'NCB', @u_quanly, '2026-11-02 15:40:00', '[Thanh toán quyên góp NCB thành công]'),
+(UUID_TO_BIN(UUID()), @u_hoangnam, 'Nguyễn Hoàng Nam', '0914223344', 'TIEN', 3000000.00, 'Chúc các bé sớm khỏe mạnh và tìm được mái ấm yêu thương!', 'CHUYEN_KHOAN', @u_quanly, '2026-11-12 09:10:00', 'Đã đối soát sao kê MB Bank'),
+(UUID_TO_BIN(UUID()), NULL, 'Nhóm Tình Nguyện Yêu Thú Cưng Đà Nẵng', '0905998877', 'TIEN', 2500000.00, 'Đóng góp quỹ cứu trợ mùa mưa bão cho các bé chó mèo cơ nhỡ.', 'TIEN_MAT', @u_quanly, '2026-11-20 14:00:00', 'Trao trực tiếp tại văn phòng trung tâm'),
+(UUID_TO_BIN(UUID()), @u_thaochi, 'Trần Thảo Chi', '0935334455', 'TIEN', 500000.00, 'Góp nhỏ mua pate cho bé Na nhanh hồi phục nhé!', 'NCB', @u_quanly, '2026-12-06 11:25:00', '[Thanh toán quyên góp NCB thành công]'),
+(UUID_TO_BIN(UUID()), NULL, 'Nhà Hảo Tâm Ẩn Danh', NULL, 'TIEN', 1000000.00, 'Thương chúc đội ngũ cứu trợ PetUp nhiều sức khỏe.', 'NCB', @u_quanly, '2026-12-09 19:05:00', '[Thanh toán quyên góp NCB thành công]'),
+(UUID_TO_BIN(UUID()), NULL, 'Phòng Khám Thú Y Hải Châu', '0914887766', 'HIEN_VAT', NULL, 'Ủng hộ 40kg hạt cho chó trưởng thành, 20 hộp pate mèo và 15 lọ sữa tắm thảo dược.', 'TRUC_TIEP', @u_quanly, '2026-12-01 10:30:00', 'Đã tiếp nhận và nhập kho cứu trợ'),
+(UUID_TO_BIN(UUID()), @u_lanphuong, 'Võ Lan Phương', '0978556677', 'HIEN_VAT', NULL, 'Ủng hộ 10 tấm lót chuồng, 5 bát ăn inox và 6 túi cát đậu nành.', 'TRUC_TIEP', @u_quanly, '2026-12-10 16:15:00', 'Đã bàn giao cho nhân viên cứu trợ'),
+(UUID_TO_BIN(UUID()), @u_quocbao, 'Đặng Quốc Bảo', '0987445566', 'TIEN', 500000.00, 'Ủng hộ chi phí khám chữa bệnh cho các bé mới tiếp nhận.', 'CHUYEN_KHOAN', @u_quanly, '2026-12-13 08:40:00', 'Chuyển khoản ủng hộ quỹ cứu trợ'),
+(UUID_TO_BIN(UUID()), NULL, 'CLB Sinh Viên Bách Khoa Đà Nẵng', '0935114477', 'HIEN_VAT', NULL, 'Trao tặng 25kg hạt chó mèo và 20 khăn tắm cotton.', 'TRUC_TIEP', @u_quanly, '2026-12-13 10:15:00', 'Đã tiếp nhận trực tiếp');

@@ -5,7 +5,6 @@ import com.example.petup.dtos.request.DonUngHoRequest;
 import com.example.petup.dtos.request.NcbPaymentRequest;
 import com.example.petup.dtos.response.DonUngHoResponse;
 import com.example.petup.dtos.response.PageResponse;
-import com.example.petup.enums.TrangThaiUngHo;
 import com.example.petup.payload.ApiResponse;
 import com.example.petup.services.DonUngHoService;
 import com.example.petup.utils.SpecificationUtils;
@@ -74,7 +73,6 @@ public class DonUngHoController {
     @PreAuthorize("hasRole('QUAN_LY')")
     public ResponseEntity<ApiResponse<PageResponse<DonUngHoResponse>>> filter(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) TrangThaiUngHo trangThai,
             @RequestParam(required = false) String loaiUngHo,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "8") int size,
@@ -83,7 +81,7 @@ public class DonUngHoController {
         Pageable pageable = SpecificationUtils.buildPageable(
                 page, size, sortBy, sortDirection, "ngayUngHo",
                 java.util.Set.of("ngayUngHo", "soTien"));
-        Page<DonUngHoResponse> result = donUngHoService.filter(keyword, trangThai, loaiUngHo, pageable);
+        Page<DonUngHoResponse> result = donUngHoService.filter(keyword, loaiUngHo, pageable);
         return ResponseEntity.ok(ApiResponse.success(PageResponse.from(result)));
     }
 
@@ -93,35 +91,8 @@ public class DonUngHoController {
         return ResponseEntity.ok(ApiResponse.success(donUngHoService.getAll()));
     }
 
-    @GetMapping("/trang-thai/{trangThai}")
-    @PreAuthorize("hasRole('QUAN_LY')")
-    public ResponseEntity<ApiResponse<List<DonUngHoResponse>>> getByTrangThai(
-            @PathVariable TrangThaiUngHo trangThai) {
-        return ResponseEntity.ok(ApiResponse.success(donUngHoService.getByTrangThai(trangThai)));
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<DonUngHoResponse>> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success(donUngHoService.getById(id)));
-    }
-
-    @PatchMapping("/{id}/xac-nhan")
-    @PreAuthorize("hasRole('QUAN_LY')")
-    public ResponseEntity<ApiResponse<DonUngHoResponse>> xacNhan(
-            @PathVariable UUID id,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam(required = false) String ghiChu) {
-        return ResponseEntity.ok(ApiResponse.success("Xác nhận ủng hộ thành công",
-                donUngHoService.xacNhan(id, userDetails.getNguoiDung().getId(), ghiChu)));
-    }
-
-    @PatchMapping("/{id}/huy")
-    @PreAuthorize("hasRole('QUAN_LY')")
-    public ResponseEntity<ApiResponse<DonUngHoResponse>> huy(
-            @PathVariable UUID id,
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam(required = false) String ghiChu) {
-        return ResponseEntity.ok(ApiResponse.success("Hủy đơn ủng hộ thành công",
-                donUngHoService.huy(id, userDetails.getNguoiDung().getId(), ghiChu)));
     }
 }

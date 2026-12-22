@@ -26,8 +26,6 @@ public final class EnumLabelRegistry {
         ENUMS.put("phuong-thuc-nhan", PhuongThucNhan.class);
         ENUMS.put("trang-thai-san-pham", TrangThaiSanPham.class);
         ENUMS.put("trang-thai-phieu-nhap", TrangThaiPhieuNhap.class);
-        ENUMS.put("trang-thai-ung-ho", TrangThaiUngHo.class);
-        ENUMS.put("trang-thai-tro-chuyen", TrangThaiTroChuyen.class);
         ENUMS.put("ket-luan-kham", KetLuanKham.class);
         ENUMS.put("vai-tro", VaiTro.class);
 
@@ -76,15 +74,10 @@ public final class EnumLabelRegistry {
         // Phiếu nhập
         l("BAN_NHAP", "Bản nháp");
         l("DA_HOAN_THANH", "Đã hoàn thành");
-        // Trò chuyện
-        l("DANG_MO", "Đang mở");
-        l("DA_DONG", "Đã đóng");
         // Kết luận khám
         l("DU_DIEU_KIEN", "Đủ điều kiện");
         l("CAN_DIEU_TRI", "Cần điều trị");
         l("CAN_CHAM_SOC", "Cần chăm sóc");
-        // Ủng hộ: DA_XAC_NHAN
-        l("DA_XAC_NHAN", "Đã xác nhận");
         // Vai trò
         l("KHACH_HANG", "Khách hàng");
         l("NHAN_VIEN_CUA_HANG", "Nhân viên cửa hàng");

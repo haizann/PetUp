@@ -1,6 +1,5 @@
 package com.example.petup.entities;
 
-import com.example.petup.enums.TrangThaiUngHo;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -43,10 +42,6 @@ public class DonUngHo {
 
     @Column(name = "phuong_thuc")
     private String phuongThuc;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "trang_thai")
-    private TrangThaiUngHo trangThai;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoi_xac_nhan_id", nullable = true)

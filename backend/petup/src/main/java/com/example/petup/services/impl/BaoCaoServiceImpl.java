@@ -245,7 +245,7 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         boolean daXacNhanMatTruocDo = kyBaoCaos.stream()
                 .anyMatch(b -> b.getNgayNop() != null
                         && b.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT
-                        && b.getNgayXacNhan() != null);
+                        && isDaXacNhan(b));
         if (daXacNhanMatTruocDo) {
             throw new BadRequestException(
                     "Kỳ báo cáo trước đã được quản lý xác nhận thú cưng đã mất, các kỳ tiếp theo đã bị khóa");
@@ -336,8 +336,6 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         targetKy.setTinhTrangSucKhoe(sucKhoe);
         targetKy.setGhiChu(trimOrNull(request.getGhiChu()));
         targetKy.setDaKhoa(false);
-        targetKy.setNgayXacNhan(null);
-        targetKy.setNguoiXacNhan(null);
 
         if (sucKhoe == TinhTrangSucKhoeBaoCao.DA_MAT) {
             targetKy.setNgayThuCungMat(request.getNgayThuCungMat());
@@ -445,7 +443,8 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         LocalDate todayVN = LocalDate.now(VN_ZONE);
         Specification<BaoCao> specification = (root, query, builder) -> {
             Join<BaoCao, HoSoNhanNuoi> hoSoJoin = root.join("hoSoNhanNuoi", JoinType.LEFT);
-            Join<HoSoNhanNuoi, ThuCung> thuCungJoin = hoSoJoin.join("thuCung", JoinType.LEFT);
+            Join<HoSoNhanNuoi, BaiDangNhanNuoi> baiDangJoin = hoSoJoin.join("baiDang", JoinType.LEFT);
+            Join<BaiDangNhanNuoi, ThuCung> thuCungJoin = baiDangJoin.join("thuCung", JoinType.LEFT);
             Join<HoSoNhanNuoi, NguoiDung> nguoiDungJoin = hoSoJoin.join("nguoiDung", JoinType.LEFT);
             List<Predicate> predicates = new ArrayList<>();
 
@@ -564,7 +563,10 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         }
 
         danhGiaRepository.saveAndFlush(danhGia);
-        BaoCao confirmed = xacNhanVaKhoaKySauNeuMat(baoCao, nguoiDanhGia);
+        if (baoCao.getDanhGiaBaoCaos() != null && !baoCao.getDanhGiaBaoCaos().contains(danhGia)) {
+            baoCao.getDanhGiaBaoCaos().add(danhGia);
+        }
+        BaoCao confirmed = xacNhanVaKhoaKySauNeuMat(baoCao);
         return toResponse(confirmed != null ? confirmed : baoCao, todayVN);
     }
 
@@ -579,13 +581,47 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         NguoiDung nguoiXacNhan = nguoiDungRepository.findById(nguoiXacNhanId)
                 .orElseThrow(() -> new ResourceNotFoundException("NguoiDung", "id", nguoiXacNhanId));
 
-        BaoCao saved = xacNhanVaKhoaKySauNeuMat(baoCao, nguoiXacNhan);
+        LocalDateTime nowVN = LocalDateTime.now(VN_ZONE);
+        List<DanhGiaBaoCao> existingList = danhGiaRepository != null
+                ? danhGiaRepository.findByBaoCaoId(baoCaoId)
+                : Collections.emptyList();
+        DanhGiaBaoCao danhGia;
+        if (existingList != null && !existingList.isEmpty()) {
+            danhGia = existingList.get(0);
+            danhGia.setNguoiNhanXet(nguoiXacNhan);
+            danhGia.setNgayDanhGia(nowVN);
+        } else {
+            danhGia = DanhGiaBaoCao.builder()
+                    .baoCao(baoCao)
+                    .nguoiNhanXet(nguoiXacNhan)
+                    .ngayDanhGia(nowVN)
+                    .build();
+        }
+        if (danhGiaRepository != null) {
+            danhGiaRepository.saveAndFlush(danhGia);
+        }
+        if (baoCao.getDanhGiaBaoCaos() != null && !baoCao.getDanhGiaBaoCaos().contains(danhGia)) {
+            baoCao.getDanhGiaBaoCaos().add(danhGia);
+        }
+
+        BaoCao saved = xacNhanVaKhoaKySauNeuMat(baoCao);
         return toResponse(saved != null ? saved : baoCao, todayVN);
     }
 
-    private BaoCao xacNhanVaKhoaKySauNeuMat(BaoCao baoCao, NguoiDung nguoiXacNhan) {
-        baoCao.setNgayXacNhan(LocalDateTime.now(VN_ZONE));
-        baoCao.setNguoiXacNhan(nguoiXacNhan);
+    private boolean isDaXacNhan(BaoCao baoCao) {
+        if (baoCao == null) {
+            return false;
+        }
+        if (danhGiaRepository != null && baoCao.getId() != null) {
+            List<DanhGiaBaoCao> reviews = danhGiaRepository.findByBaoCaoId(baoCao.getId());
+            if (reviews != null && !reviews.isEmpty()) {
+                return true;
+            }
+        }
+        return baoCao.getDanhGiaBaoCaos() != null && !baoCao.getDanhGiaBaoCaos().isEmpty();
+    }
+
+    private BaoCao xacNhanVaKhoaKySauNeuMat(BaoCao baoCao) {
         BaoCao saved = baoCaoRepository.save(baoCao);
 
         // Nếu quản lý xác nhận báo cáo thú cưng đã mất -> khóa toàn bộ các kỳ báo cáo
@@ -604,9 +640,7 @@ public class BaoCaoServiceImpl implements BaoCaoService {
                 }
             }
 
-            ThuCung thuCung = hoSo.getThuCung() != null
-                    ? hoSo.getThuCung()
-                    : (hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null);
+            ThuCung thuCung = hoSo.getBaiDang() != null ? hoSo.getBaiDang().getThuCung() : null;
             if (thuCung != null && thuCung.getTrangThai() != TrangThaiThuCung.DA_MAT) {
                 thuCung.setTrangThai(TrangThaiThuCung.DA_MAT);
                 if (thuCungRepository != null) {
@@ -629,9 +663,7 @@ public class BaoCaoServiceImpl implements BaoCaoService {
     private BaoCaoResponse toResponse(BaoCao b, LocalDate todayVN, List<String> overrideImages) {
         HoSoNhanNuoi hs = b.getHoSoNhanNuoi();
         NguoiDung nguoiNhan = (hs != null) ? hs.getNguoiDung() : null;
-        ThuCung tc = (hs != null && hs.getThuCung() != null)
-                ? hs.getThuCung()
-                : ((hs != null && hs.getBaiDang() != null) ? hs.getBaiDang().getThuCung() : null);
+        ThuCung tc = (hs != null && hs.getBaiDang() != null) ? hs.getBaiDang().getThuCung() : null;
 
         LocalDateTime ngayBanGiaoThucTe = null;
         if (hs != null && phieuBanGiaoRepository != null) {
@@ -669,6 +701,10 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         List<DanhGiaBaoCao> danhGias = danhGiaRepository != null
                 ? danhGiaRepository.findByBaoCaoId(b.getId())
                 : Collections.emptyList();
+        if ((danhGias == null || danhGias.isEmpty()) && b.getDanhGiaBaoCaos() != null
+                && !b.getDanhGiaBaoCaos().isEmpty()) {
+            danhGias = b.getDanhGiaBaoCaos();
+        }
         List<BaoCaoResponse.DanhGiaResponse> danhGiaResponses = danhGias.stream()
                 .map(dg -> BaoCaoResponse.DanhGiaResponse.builder()
                         .id(dg.getId())
@@ -716,10 +752,10 @@ public class BaoCaoServiceImpl implements BaoCaoService {
                 .hinhAnh(primaryImage)
                 .hinhAnhs(hinhAnhs)
                 .ghiChu(b.getGhiChu())
-                .daXacNhan(b.getNgayXacNhan() != null)
+                .daXacNhan(daDanhGia)
                 .daKhoa(Boolean.TRUE.equals(b.getDaKhoa()))
-                .ngayXacNhan(b.getNgayXacNhan())
-                .tenNguoiXacNhan(b.getNguoiXacNhan() != null ? b.getNguoiXacNhan().getHoTen() : null)
+                .ngayXacNhan(latestDanhGia != null ? latestDanhGia.getNgayDanhGia() : null)
+                .tenNguoiXacNhan(latestDanhGia != null ? latestDanhGia.getTenNguoiNhanXet() : null)
                 .trangThaiXuLy(trangThaiXuLy)
                 .daDanhGia(daDanhGia)
                 .soSaoDanhGia(latestDanhGia != null ? latestDanhGia.getSoSao() : null)

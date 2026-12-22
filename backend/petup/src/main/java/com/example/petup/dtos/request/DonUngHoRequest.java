@@ -1,7 +1,7 @@
 package com.example.petup.dtos.request;
 
-import com.example.petup.enums.TrangThaiUngHo;
 import com.example.petup.utils.ValidationUtils;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
@@ -23,5 +23,7 @@ public class DonUngHoRequest {
     private String noiDungUngHo; // Lời nhắn hoặc chi tiết hiện vật
     private String phuongThuc;   // TIEN_MAT, CHUYEN_KHOAN, NCB, MOMO, VN_PAY, TRUC_TIEP
     private String ghiChu;       // Ghi chú quản lý
-    private TrangThaiUngHo trangThai; // Chỉ áp dụng khi quản lý ghi nhận trực tiếp
+
+    @Valid
+    private NcbPaymentRequest ncbPayment;
 }

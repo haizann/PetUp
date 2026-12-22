@@ -5,7 +5,6 @@ import com.example.petup.dtos.response.AiChatResponse;
 import com.example.petup.entities.*;
 import com.example.petup.enums.TrangThaiSanPham;
 import com.example.petup.enums.TrangThaiThuCung;
-import com.example.petup.enums.TrangThaiUngHo;
 import com.example.petup.repositories.*;
 import com.example.petup.services.AiChatService;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -66,8 +65,11 @@ public class AiChatServiceImpl implements AiChatService {
 
     private volatile EndpointCandidate cachedWorkingEndpoint;
 
-    private record GeminiRunResult(String reply, List<String> usedTools, String errorDetail) {}
-    private record EndpointCandidate(String modelName, String template) {}
+    private record GeminiRunResult(String reply, List<String> usedTools, String errorDetail) {
+    }
+
+    private record EndpointCandidate(String modelName, String template) {
+    }
 
     private <T> T runInReadOnlyTx(java.util.function.Supplier<T> action) {
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
@@ -80,7 +82,8 @@ public class AiChatServiceImpl implements AiChatService {
         String userMessage = request.getMessage() != null ? request.getMessage().trim() : "";
         String diagnostic = null;
 
-        // 1. Ưu tiên gọi Gemini với Function Calling (AI tự phân tích -> gọi DB khi cần, câu ngoài tự trả lời)
+        // 1. Ưu tiên gọi Gemini với Function Calling (AI tự phân tích -> gọi DB khi
+        // cần, câu ngoài tự trả lời)
         if (geminiApiKey != null && !geminiApiKey.isBlank()) {
             GeminiRunResult geminiResult = callGeminiWithTools(userMessage, request.getHistory(), currentUser);
             if (geminiResult != null && geminiResult.reply() != null && !geminiResult.reply().isBlank()) {
@@ -101,7 +104,8 @@ public class AiChatServiceImpl implements AiChatService {
             diagnostic = "Chưa cấu hình ai.gemini.api-key trong application.properties";
         }
 
-        // 2. Fallback thông minh dùng dữ liệu thực tế từ CSDL PetUp khi chưa kết nối được Gemini
+        // 2. Fallback thông minh dùng dữ liệu thực tế từ CSDL PetUp khi chưa kết nối
+        // được Gemini
         String fallbackReply = runInReadOnlyTx(() -> buildSmartDatabaseReply(userMessage));
         return AiChatResponse.builder()
                 .reply(fallbackReply)
@@ -115,26 +119,23 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     // =========================================================================
-    // GEMINI FUNCTION CALLING ENGINE (Phân tích câu hỏi -> Truy vấn DB hoặc Tự trả lời)
+    // GEMINI FUNCTION CALLING ENGINE (Phân tích câu hỏi -> Truy vấn DB hoặc Tự trả
+    // lời)
     // =========================================================================
 
     private GeminiRunResult callGeminiWithTools(
             String userMessage,
             List<AiChatRequest.HistoryItem> history,
-            NguoiDung currentUser
-    ) {
+            NguoiDung currentUser) {
         List<Map<String, Object>> contents = buildInitialContents(userMessage, history);
         Map<String, Object> systemInstruction = Map.of(
-                "parts", List.of(Map.of("text", buildAgentSystemInstruction(currentUser)))
-        );
+                "parts", List.of(Map.of("text", buildAgentSystemInstruction(currentUser))));
         List<Map<String, Object>> tools = buildToolDeclarations();
         Map<String, Object> toolConfig = Map.of(
-                "functionCallingConfig", Map.of("mode", "AUTO")
-        );
+                "functionCallingConfig", Map.of("mode", "AUTO"));
         Map<String, Object> generationConfig = Map.of(
                 "temperature", 0.65,
-                "maxOutputTokens", 2048
-        );
+                "maxOutputTokens", 2048);
 
         String trimmedKey = geminiApiKey.trim();
         List<EndpointCandidate> candidates = buildEndpointCandidates(trimmedKey);
@@ -165,7 +166,8 @@ public class AiChatServiceImpl implements AiChatService {
                 toTry = new ArrayList<>();
                 toTry.add(activeEndpoint);
                 for (EndpointCandidate c : candidates) {
-                    if (!c.equals(activeEndpoint)) toTry.add(c);
+                    if (!c.equals(activeEndpoint))
+                        toTry.add(c);
                 }
             } else {
                 toTry = candidates;
@@ -191,13 +193,16 @@ public class AiChatServiceImpl implements AiChatService {
                     } else {
                         String reason = extractGoogleErrorMessage(httpResp.body());
                         String errLine = "HTTP " + status + " (" + cand.modelName() + "): " + reason;
-                        if (primaryError == null) primaryError = errLine;
+                        if (primaryError == null)
+                            primaryError = errLine;
                         lastError = errLine;
-                        log.warn("Gemini API tạm lỗi [model={}, status={}]: {} -> chuyển sang model dự phòng", cand.modelName(), status, reason);
+                        log.warn("Gemini API tạm lỗi [model={}, status={}]: {} -> chuyển sang model dự phòng",
+                                cand.modelName(), status, reason);
                     }
                 } catch (Exception ex) {
                     String errLine = "Lỗi mạng/kết nối (" + cand.modelName() + "): " + ex.getMessage();
-                    if (primaryError == null) primaryError = errLine;
+                    if (primaryError == null)
+                        primaryError = errLine;
                     lastError = errLine;
                     log.warn("Không thể gọi Gemini API [model={}]: {}", cand.modelName(), ex.getMessage());
                 }
@@ -212,7 +217,8 @@ public class AiChatServiceImpl implements AiChatService {
             JsonNode contentNode = candidateNode.path("content");
             JsonNode partsNode = contentNode.path("parts");
             if (!partsNode.isArray() || partsNode.isEmpty()) {
-                return new GeminiRunResult(null, List.of(), "Gemini trả về nội dung rỗng (finishReason=" + candidateNode.path("finishReason").asText("UNKNOWN") + ")");
+                return new GeminiRunResult(null, List.of(), "Gemini trả về nội dung rỗng (finishReason="
+                        + candidateNode.path("finishReason").asText("UNKNOWN") + ")");
             }
 
             // Kiểm tra xem Gemini có yêu cầu gọi DB tool hay không
@@ -223,7 +229,8 @@ public class AiChatServiceImpl implements AiChatService {
                 }
             }
 
-            // Nếu AI KHÔNG gọi tool -> trả lời trực tiếp luôn (câu hỏi ngoài DB hoặc đã đủ dữ liệu sau vòng trước)
+            // Nếu AI KHÔNG gọi tool -> trả lời trực tiếp luôn (câu hỏi ngoài DB hoặc đã đủ
+            // dữ liệu sau vòng trước)
             if (functionCallParts.isEmpty()) {
                 String finalText = extractAnswerText(partsNode);
                 if (finalText != null && !finalText.isBlank()) {
@@ -234,8 +241,8 @@ public class AiChatServiceImpl implements AiChatService {
 
             // Bảo toàn nguyên vẹn turn model (kể cả thoughtSignature của Gemini 2.5)
             Map<String, Object> modelTurn = objectMapper.convertValue(
-                    contentNode, new TypeReference<Map<String, Object>>() {}
-            );
+                    contentNode, new TypeReference<Map<String, Object>>() {
+                    });
             modelTurn.putIfAbsent("role", "model");
             contents.add(modelTurn);
 
@@ -255,22 +262,20 @@ public class AiChatServiceImpl implements AiChatService {
                 functionResponseParts.add(Map.of(
                         "functionResponse", Map.of(
                                 "name", fnName,
-                                "response", Map.of("result", toolOutput)
-                        )
-                ));
+                                "response", Map.of("result", toolOutput))));
             }
 
             contents.add(Map.of(
                     "role", "user",
-                    "parts", functionResponseParts
-            ));
+                    "parts", functionResponseParts));
         }
 
         return new GeminiRunResult(null, List.of(), lastError != null ? lastError : "Vượt quá số vòng gọi công cụ AI");
     }
 
     private String extractGoogleErrorMessage(String responseBody) {
-        if (responseBody == null || responseBody.isBlank()) return "Không có nội dung lỗi";
+        if (responseBody == null || responseBody.isBlank())
+            return "Không có nội dung lỗi";
         try {
             JsonNode root = objectMapper.readTree(responseBody);
             String msg = root.path("error").path("message").asText("");
@@ -279,7 +284,8 @@ public class AiChatServiceImpl implements AiChatService {
             }
             if (root.isArray() && !root.isEmpty()) {
                 msg = root.get(0).path("error").path("message").asText("");
-                if (!msg.isBlank()) return truncate(msg, 180);
+                if (!msg.isBlank())
+                    return truncate(msg, 180);
             }
         } catch (Exception ignored) {
         }
@@ -300,11 +306,9 @@ public class AiChatServiceImpl implements AiChatService {
                 ? List.of(
                         "https://aiplatform.googleapis.com/v1/publishers/google/models/%s:generateContent?key=%s",
                         "https://aiplatform.googleapis.com/v1beta1/publishers/google/models/%s:generateContent?key=%s",
-                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s"
-                )
+                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s")
                 : List.of(
-                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s"
-                );
+                        "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s");
 
         List<EndpointCandidate> list = new ArrayList<>();
         for (String model : modelsToTry) {
@@ -315,7 +319,8 @@ public class AiChatServiceImpl implements AiChatService {
         return list;
     }
 
-    private List<Map<String, Object>> buildInitialContents(String userMessage, List<AiChatRequest.HistoryItem> history) {
+    private List<Map<String, Object>> buildInitialContents(String userMessage,
+            List<AiChatRequest.HistoryItem> history) {
         List<Map<String, Object>> contents = new ArrayList<>();
         String lastRole = null;
 
@@ -323,19 +328,22 @@ public class AiChatServiceImpl implements AiChatService {
             int start = Math.max(0, history.size() - 8);
             for (int i = start; i < history.size(); i++) {
                 AiChatRequest.HistoryItem item = history.get(i);
-                if (item == null || item.getContent() == null || item.getContent().isBlank()) continue;
+                if (item == null || item.getContent() == null || item.getContent().isBlank())
+                    continue;
 
                 String text = item.getContent().trim();
                 String role = "assistant".equalsIgnoreCase(item.getRole()) ? "model" : "user";
 
-                if (contents.isEmpty() && !"user".equals(role)) continue;
-                if (i == history.size() - 1 && "user".equals(role) && text.equals(userMessage)) continue;
-                if (role.equals(lastRole)) continue;
+                if (contents.isEmpty() && !"user".equals(role))
+                    continue;
+                if (i == history.size() - 1 && "user".equals(role) && text.equals(userMessage))
+                    continue;
+                if (role.equals(lastRole))
+                    continue;
 
                 contents.add(Map.of(
                         "role", role,
-                        "parts", List.of(Map.of("text", text))
-                ));
+                        "parts", List.of(Map.of("text", text))));
                 lastRole = role;
             }
         }
@@ -343,14 +351,12 @@ public class AiChatServiceImpl implements AiChatService {
         if ("user".equals(lastRole)) {
             contents.add(Map.of(
                     "role", "model",
-                    "parts", List.of(Map.of("text", "Mình đang theo dõi câu hỏi của bạn."))
-            ));
+                    "parts", List.of(Map.of("text", "Mình đang theo dõi câu hỏi của bạn."))));
         }
 
         contents.add(Map.of(
                 "role", "user",
-                "parts", List.of(Map.of("text", userMessage))
-        ));
+                "parts", List.of(Map.of("text", userMessage))));
         return contents;
     }
 
@@ -363,7 +369,8 @@ public class AiChatServiceImpl implements AiChatService {
             }
             String text = part.path("text").asText("");
             if (!text.isBlank()) {
-                if (!sb.isEmpty()) sb.append("\n");
+                if (!sb.isEmpty())
+                    sb.append("\n");
                 sb.append(text);
             }
         }
@@ -372,7 +379,8 @@ public class AiChatServiceImpl implements AiChatService {
 
     private String buildAgentSystemInstruction(NguoiDung currentUser) {
         String userLine = currentUser != null
-                ? "Người dùng hiện ĐÃ ĐĂNG NHẬP với tên \"" + nullSafe(currentUser.getHoTen(), "Khách hàng") + "\" (có thể tra cứu đơn hàng và hồ sơ nhận nuôi của chính họ bằng tool)."
+                ? "Người dùng hiện ĐÃ ĐĂNG NHẬP với tên \"" + nullSafe(currentUser.getHoTen(), "Khách hàng")
+                        + "\" (có thể tra cứu đơn hàng và hồ sơ nhận nuôi của chính họ bằng tool)."
                 : "Người dùng hiện là KHÁCH VÃNG LAI (chưa đăng nhập).";
 
         return """
@@ -393,7 +401,8 @@ public class AiChatServiceImpl implements AiChatService {
                 2. Khi câu hỏi NẰM NGOÀI CƠ SỞ DỮ LIỆU PETUP (ví dụ: kinh nghiệm chăm sóc chó mèo, dinh dưỡng, dấu hiệu bệnh thú y, huấn luyện, kiến thức tổng quát, đời sống, học tập, công nghệ, nấu ăn, v.v.):
                    -> KHÔNG cần gọi công cụ DB; hãy tự trả lời trực tiếp bằng kiến thức của bạn một cách chính xác, tự nhiên và hữu ích!
                 3. Luôn trả lời bằng tiếng Việt tự nhiên, rõ ràng, dễ đọc (dùng gạch đầu dòng gọn gàng khi liệt kê). Nếu khách cần nhân viên hỗ trợ trực tiếp/khẩn cấp, có thể nhắc chuyển sang tab "Chat trực tiếp".
-                """.formatted(userLine);
+                """
+                .formatted(userLine);
     }
 
     // =========================================================================
@@ -406,99 +415,109 @@ public class AiChatServiceImpl implements AiChatService {
         // 1. search_pets
         declarations.add(Map.of(
                 "name", "search_pets",
-                "description", "Tìm kiếm danh sách thú cưng trong cơ sở dữ liệu PetUp theo loài, tên, giới tính, cân nặng hoặc trạng thái.",
+                "description",
+                "Tìm kiếm danh sách thú cưng trong cơ sở dữ liệu PetUp theo loài, tên, giới tính, cân nặng hoặc trạng thái.",
                 "parameters", Map.of(
                         "type", "OBJECT",
                         "properties", Map.of(
-                                "keyword", Map.of("type", "STRING", "description", "Từ khóa tìm theo tên, loài hoặc mô tả bé"),
+                                "keyword",
+                                Map.of("type", "STRING", "description", "Từ khóa tìm theo tên, loài hoặc mô tả bé"),
                                 "loai", Map.of("type", "STRING", "description", "Loài thú cưng, ví dụ: Chó, Mèo"),
                                 "gioiTinh", Map.of("type", "STRING", "description", "Giới tính: Đực hoặc Cái"),
-                                "trangThai", Map.of("type", "STRING", "description", "Trạng thái: DANG_CHO_NHAN_NUOI (mặc định khi tìm nhận nuôi), DANG_DIEU_TRI, CHO_KHAM, DA_DUOC_NHAN_NUOI, hoặc ALL để tìm tất cả"),
+                                "trangThai",
+                                Map.of("type", "STRING", "description",
+                                        "Trạng thái: DANG_CHO_NHAN_NUOI (mặc định khi tìm nhận nuôi), DANG_DIEU_TRI, CHO_KHAM, DA_DUOC_NHAN_NUOI, hoặc ALL để tìm tất cả"),
                                 "minWeightKg", Map.of("type", "NUMBER", "description", "Cân nặng tối thiểu (kg)"),
                                 "maxWeightKg", Map.of("type", "NUMBER", "description", "Cân nặng tối đa (kg)"),
-                                "limit", Map.of("type", "NUMBER", "description", "Số kết quả tối đa (mặc định 10, tối đa 20)")
-                        )
-                )
-        ));
+                                "limit", Map.of("type", "NUMBER", "description",
+                                        "Số kết quả tối đa (mặc định 10, tối đa 20)")))));
 
         // 2. get_pet_details
         declarations.add(Map.of(
                 "name", "get_pet_details",
-                "description", "Tra cứu hồ sơ chi tiết của một bé thú cưng cụ thể theo tên, gồm thông tin cơ bản, hồ sơ y tế mới nhất, lịch sử tiêm phòng vắc xin và bài đăng nhận nuôi.",
+                "description",
+                "Tra cứu hồ sơ chi tiết của một bé thú cưng cụ thể theo tên, gồm thông tin cơ bản, hồ sơ y tế mới nhất, lịch sử tiêm phòng vắc xin và bài đăng nhận nuôi.",
                 "parameters", Map.of(
                         "type", "OBJECT",
                         "properties", Map.of(
-                                "petName", Map.of("type", "STRING", "description", "Tên của bé thú cưng cần tra cứu")
-                        ),
-                        "required", List.of("petName")
-                )
-        ));
+                                "petName", Map.of("type", "STRING", "description", "Tên của bé thú cưng cần tra cứu")),
+                        "required", List.of("petName"))));
 
         // 3. search_products
         declarations.add(Map.of(
                 "name", "search_products",
-                "description", "Tìm kiếm tất cả sản phẩm hiển thị tại PetUp Shop theo từ khóa cụ thể, danh mục, khoảng giá (VNĐ) hoặc sắp xếp theo giá/khuyến mãi.",
+                "description",
+                "Tìm kiếm tất cả sản phẩm hiển thị tại PetUp Shop theo từ khóa cụ thể, danh mục, khoảng giá (VNĐ) hoặc sắp xếp theo giá/khuyến mãi.",
                 "parameters", Map.of(
                         "type", "OBJECT",
                         "properties", Map.of(
-                                "keyword", Map.of("type", "STRING", "description", "Từ khóa CỤ THỂ về tên/loại sản phẩm (vd: 'sữa tắm', 'pate', 'royal canin'). ĐỂ TRỐNG nếu khách hỏi chung chung như 'sản phẩm dưới 200k' hoặc 'tất cả sản phẩm'."),
-                                "category", Map.of("type", "STRING", "description", "Tên danh mục sản phẩm cụ thể, ví dụ: Thức ăn, Y tế, Phụ kiện (để trống nếu tìm mọi danh mục)"),
-                                "minPrice", Map.of("type", "NUMBER", "description", "Giá tối thiểu tính bằng VNĐ (ví dụ 100k = 100000)"),
-                                "maxPrice", Map.of("type", "NUMBER", "description", "Giá tối đa tính bằng VNĐ (ví dụ 200k = 200000)"),
-                                "onlyInStock", Map.of("type", "BOOLEAN", "description", "Chỉ lấy sản phẩm còn hàng (mặc định false để hiển thị đầy đủ như trang Cửa hàng; chỉ đặt true nếu khách yêu cầu 'chỉ lấy hàng còn sẵn')"),
-                                "sortBy", Map.of("type", "STRING", "description", "Cách sắp xếp: price_asc (giá tăng dần), price_desc (giá giảm dần), discount_desc (giảm giá nhiều nhất)"),
-                                "limit", Map.of("type", "NUMBER", "description", "Số sản phẩm tối đa (mặc định 20, tối đa 50)")
-                        )
-                )
-        ));
+                                "keyword",
+                                Map.of("type", "STRING", "description",
+                                        "Từ khóa CỤ THỂ về tên/loại sản phẩm (vd: 'sữa tắm', 'pate', 'royal canin'). ĐỂ TRỐNG nếu khách hỏi chung chung như 'sản phẩm dưới 200k' hoặc 'tất cả sản phẩm'."),
+                                "category",
+                                Map.of("type", "STRING", "description",
+                                        "Tên danh mục sản phẩm cụ thể, ví dụ: Thức ăn, Y tế, Phụ kiện (để trống nếu tìm mọi danh mục)"),
+                                "minPrice",
+                                Map.of("type", "NUMBER", "description",
+                                        "Giá tối thiểu tính bằng VNĐ (ví dụ 100k = 100000)"),
+                                "maxPrice",
+                                Map.of("type", "NUMBER", "description",
+                                        "Giá tối đa tính bằng VNĐ (ví dụ 200k = 200000)"),
+                                "onlyInStock",
+                                Map.of("type", "BOOLEAN", "description",
+                                        "Chỉ lấy sản phẩm còn hàng (mặc định false để hiển thị đầy đủ như trang Cửa hàng; chỉ đặt true nếu khách yêu cầu 'chỉ lấy hàng còn sẵn')"),
+                                "sortBy",
+                                Map.of("type", "STRING", "description",
+                                        "Cách sắp xếp: price_asc (giá tăng dần), price_desc (giá giảm dần), discount_desc (giảm giá nhiều nhất)"),
+                                "limit", Map.of("type", "NUMBER", "description",
+                                        "Số sản phẩm tối đa (mặc định 20, tối đa 50)")))));
 
-        // 4. list_product_categories (không có tham số -> bỏ field parameters để tương thích tuyệt đối với Gemini API)
+        // 4. list_product_categories (không có tham số -> bỏ field parameters để tương
+        // thích tuyệt đối với Gemini API)
         declarations.add(Map.of(
                 "name", "list_product_categories",
-                "description", "Liệt kê tất cả danh mục sản phẩm tại PetUp Shop kèm số lượng sản phẩm đang bán trong mỗi danh mục."
-        ));
+                "description",
+                "Liệt kê tất cả danh mục sản phẩm tại PetUp Shop kèm số lượng sản phẩm đang bán trong mỗi danh mục."));
 
         // 5. get_center_statistics
         declarations.add(Map.of(
                 "name", "get_center_statistics",
-                "description", "Lấy số liệu thống kê thực tế trực tiếp từ cơ sở dữ liệu PetUp: số bé đang chờ nhận nuôi, đang điều trị, đã có chủ, các loài hiện có, tổng số sản phẩm, tổng số lượt và số tiền quyên góp đã xác nhận."
-        ));
+                "description",
+                "Lấy số liệu thống kê thực tế trực tiếp từ cơ sở dữ liệu PetUp: số bé đang chờ nhận nuôi, đang điều trị, đã có chủ, các loài hiện có, tổng số sản phẩm, tổng số lượt và số tiền quyên góp đã xác nhận."));
 
         // 6. list_vaccines
         declarations.add(Map.of(
                 "name", "list_vaccines",
-                "description", "Tra cứu danh mục các loại vắc xin thú y đang có trong cơ sở dữ liệu PetUp (tên, công dụng, cách dùng, lưu ý).",
+                "description",
+                "Tra cứu danh mục các loại vắc xin thú y đang có trong cơ sở dữ liệu PetUp (tên, công dụng, cách dùng, lưu ý).",
                 "parameters", Map.of(
                         "type", "OBJECT",
                         "properties", Map.of(
-                                "keyword", Map.of("type", "STRING", "description", "Từ khóa lọc tên hoặc công dụng vắc xin (tùy chọn)")
-                        )
-                )
-        ));
+                                "keyword", Map.of("type", "STRING", "description",
+                                        "Từ khóa lọc tên hoặc công dụng vắc xin (tùy chọn)")))));
 
         // 6b. list_pet_vaccinations
         declarations.add(Map.of(
                 "name", "list_pet_vaccinations",
-                "description", "Tra cứu lịch sử tiêm phòng vắc xin của các bé thú cưng trong hệ thống PetUp (trả về danh sách từng bé cùng các mũi vắc xin đã tiêm và ngày tiêm). Dùng công cụ này khi khách hỏi 'các bé đã tiêm những gì', 'thú cưng đã tiêm phòng chưa', hoặc hỏi lịch sử tiêm của nhiều bé.",
+                "description",
+                "Tra cứu lịch sử tiêm phòng vắc xin của các bé thú cưng trong hệ thống PetUp (trả về danh sách từng bé cùng các mũi vắc xin đã tiêm và ngày tiêm). Dùng công cụ này khi khách hỏi 'các bé đã tiêm những gì', 'thú cưng đã tiêm phòng chưa', hoặc hỏi lịch sử tiêm của nhiều bé.",
                 "parameters", Map.of(
                         "type", "OBJECT",
                         "properties", Map.of(
-                                "petName", Map.of("type", "STRING", "description", "Tên bé thú cưng cần lọc (để trống nếu hỏi chung tất cả các bé)")
-                        )
-                )
-        ));
+                                "petName", Map.of("type", "STRING", "description",
+                                        "Tên bé thú cưng cần lọc (để trống nếu hỏi chung tất cả các bé)")))));
 
         // 7. get_my_orders
         declarations.add(Map.of(
                 "name", "get_my_orders",
-                "description", "Tra cứu danh sách đơn hàng gần đây của người dùng đang đăng nhập (trạng thái đơn, thanh toán, tổng tiền, ngày đặt)."
-        ));
+                "description",
+                "Tra cứu danh sách đơn hàng gần đây của người dùng đang đăng nhập (trạng thái đơn, thanh toán, tổng tiền, ngày đặt)."));
 
         // 8. get_my_adoptions
         declarations.add(Map.of(
                 "name", "get_my_adoptions",
-                "description", "Tra cứu danh sách hồ sơ đăng ký nhận nuôi thú cưng của người dùng đang đăng nhập (tên bé, trạng thái xét duyệt, ngày gửi, ghi chú)."
-        ));
+                "description",
+                "Tra cứu danh sách hồ sơ đăng ký nhận nuôi thú cưng của người dùng đang đăng nhập (tên bé, trạng thái xét duyệt, ngày gửi, ghi chú)."));
 
         return List.of(Map.of("functionDeclarations", declarations));
     }
@@ -544,7 +563,8 @@ public class AiChatServiceImpl implements AiChatService {
 
     private Map<String, Object> toolSearchPets(JsonNode args) {
         String keyword = stripGenericKeywords(normalizeVietnamese(getStringArg(args, "keyword")),
-                "thu cung", "dong vat", "tat ca", "nhan nuoi", "tim chu", "pet", "pets", "all", "cac be", "be nao", "con nao");
+                "thu cung", "dong vat", "tat ca", "nhan nuoi", "tim chu", "pet", "pets", "all", "cac be", "be nao",
+                "con nao");
         String loai = stripGenericKeywords(normalizeVietnamese(getStringArg(args, "loai")),
                 "thu cung", "dong vat", "tat ca", "pet", "pets", "all");
         String gioiTinh = normalizeVietnamese(getStringArg(args, "gioiTinh"));
@@ -578,26 +598,30 @@ public class AiChatServiceImpl implements AiChatService {
                 .filter(p -> loai.isEmpty() || normalizeVietnamese(p.getLoai()).contains(loai))
                 .filter(p -> gioiTinh.isEmpty() || normalizeVietnamese(p.getGioiTinh()).contains(gioiTinh))
                 .filter(p -> {
-                    if (keyword.isEmpty()) return true;
+                    if (keyword.isEmpty())
+                        return true;
                     String combined = normalizeVietnamese(
                             nullSafe(p.getTenThuCung(), "") + " "
                                     + nullSafe(p.getLoai(), "") + " "
                                     + nullSafe(p.getMoTa(), "") + " "
-                                    + nullSafe(p.getDiaChiCuuHo(), "")
-                    );
+                                    + nullSafe(p.getDiaChiCuuHo(), ""));
                     return combined.contains(keyword);
                 })
                 .filter(p -> {
-                    if (minWeight == null && maxWeight == null) return true;
-                    if (p.getCanNang() == null) return false;
+                    if (minWeight == null && maxWeight == null)
+                        return true;
+                    if (p.getCanNang() == null)
+                        return false;
                     double w = p.getCanNang().doubleValue();
-                    if (minWeight != null && w < minWeight) return false;
-                    if (maxWeight != null && w > maxWeight) return false;
+                    if (minWeight != null && w < minWeight)
+                        return false;
+                    if (maxWeight != null && w > maxWeight)
+                        return false;
                     return true;
                 })
                 .sorted(Comparator.comparing(
-                        (ThuCung p) -> adoptableWithPostIds.contains(p.getId()) ? 0 : 1
-                ).thenComparing(p -> nullSafe(p.getTenThuCung(), "")))
+                        (ThuCung p) -> adoptableWithPostIds.contains(p.getId()) ? 0 : 1)
+                        .thenComparing(p -> nullSafe(p.getTenThuCung(), "")))
                 .collect(Collectors.toList());
 
         List<Map<String, Object>> items = matched.stream().limit(limit).map(p -> {
@@ -633,7 +657,8 @@ public class AiChatServiceImpl implements AiChatService {
                 .collect(Collectors.toList());
 
         if (matched.isEmpty()) {
-            return Map.of("found", false, "message", "Không tìm thấy thú cưng nào có tên khớp với '" + getStringArg(args, "petName") + "' trong cơ sở dữ liệu.");
+            return Map.of("found", false, "message", "Không tìm thấy thú cưng nào có tên khớp với '"
+                    + getStringArg(args, "petName") + "' trong cơ sở dữ liệu.");
         }
 
         List<Map<String, Object>> profiles = new ArrayList<>();
@@ -674,14 +699,14 @@ public class AiChatServiceImpl implements AiChatService {
             info.put("lichSuTiemChung", vaccines);
 
             // Bài đăng nhận nuôi mới nhất
-            List<BaiDangNhanNuoi> posts = baiDangNhanNuoiRepository.findByThuCungIdAndNgayXoaIsNullOrderByNgayDangDesc(pet.getId());
+            List<BaiDangNhanNuoi> posts = baiDangNhanNuoiRepository
+                    .findByThuCungIdAndNgayXoaIsNullOrderByNgayDangDesc(pet.getId());
             if (!posts.isEmpty()) {
                 BaiDangNhanNuoi latest = posts.get(0);
                 info.put("baiDangNhanNuoi", Map.of(
                         "tieuDe", nullSafe(latest.getTieuDe(), ""),
                         "dangHienThi", Boolean.TRUE.equals(latest.getTrangThai()),
-                        "noiDung", truncate(latest.getNoiDung(), 220)
-                ));
+                        "noiDung", truncate(latest.getNoiDung(), 220)));
             }
             profiles.add(info);
         }
@@ -703,8 +728,10 @@ public class AiChatServiceImpl implements AiChatService {
         String sortBy = getStringArg(args, "sortBy");
         int limit = Math.min(50, Math.max(1, getIntArg(args, "limit", 20)));
 
-        // Đồng bộ đúng logic hiển thị trang Cửa hàng công khai (SanPhamServiceImpl.searchPublic):
-        // lấy toàn bộ sản phẩm chưa xóa và không ở trạng thái NGUNG_BAN (bao gồm cả DANG_BAN lẫn HET_HANG)
+        // Đồng bộ đúng logic hiển thị trang Cửa hàng công khai
+        // (SanPhamServiceImpl.searchPublic):
+        // lấy toàn bộ sản phẩm chưa xóa và không ở trạng thái NGUNG_BAN (bao gồm cả
+        // DANG_BAN lẫn HET_HANG)
         List<SanPham> visibleShopProducts = sanPhamRepository.findByNgayXoaIsNull().stream()
                 .filter(sp -> sp.getTrangThai() != TrangThaiSanPham.NGUNG_BAN)
                 .collect(Collectors.toList());
@@ -713,8 +740,10 @@ public class AiChatServiceImpl implements AiChatService {
         boolean returnedFullShopCatalog = false;
 
         if (visibleShopProducts.size() <= 40) {
-            // Cửa hàng <= 40 sản phẩm: trả toàn bộ danh sách thực tế đang hiển thị bán trong shop
-            // để Gemini tự đối chiếu chính xác theo giá gốc / giá sau giảm / tồn kho, tránh lọc sót do AI truyền sai keyword hoặc onlyInStock
+            // Cửa hàng <= 40 sản phẩm: trả toàn bộ danh sách thực tế đang hiển thị bán
+            // trong shop
+            // để Gemini tự đối chiếu chính xác theo giá gốc / giá sau giảm / tồn kho, tránh
+            // lọc sót do AI truyền sai keyword hoặc onlyInStock
             matched = new ArrayList<>(visibleShopProducts);
             returnedFullShopCatalog = true;
         } else {
@@ -722,32 +751,38 @@ public class AiChatServiceImpl implements AiChatService {
                     .filter(sp -> !onlyInStock || (sp.getTrangThai() == TrangThaiSanPham.DANG_BAN
                             && sp.getSoLuongTon() != null && sp.getSoLuongTon() > 0))
                     .filter(sp -> {
-                        if (category.isEmpty()) return true;
-                        String catName = sp.getDanhMuc() != null ? normalizeVietnamese(sp.getDanhMuc().getTenDanhMuc()) : "";
+                        if (category.isEmpty())
+                            return true;
+                        String catName = sp.getDanhMuc() != null ? normalizeVietnamese(sp.getDanhMuc().getTenDanhMuc())
+                                : "";
                         return catName.contains(category);
                     })
                     .filter(sp -> {
-                        if (keyword.isEmpty()) return true;
+                        if (keyword.isEmpty())
+                            return true;
                         String catName = sp.getDanhMuc() != null ? nullSafe(sp.getDanhMuc().getTenDanhMuc(), "") : "";
                         String combined = normalizeVietnamese(
                                 nullSafe(sp.getTenSanPham(), "") + " "
                                         + nullSafe(sp.getThuongHieu(), "") + " "
                                         + nullSafe(sp.getMoTa(), "") + " "
-                                        + catName
-                        );
-                        if (combined.contains(keyword)) return true;
+                                        + catName);
+                        if (combined.contains(keyword))
+                            return true;
                         String[] tokens = keyword.split("\\s+");
                         int hit = 0;
                         for (String tk : tokens) {
-                            if (tk.length() >= 2 && combined.contains(tk)) hit++;
+                            if (tk.length() >= 2 && combined.contains(tk))
+                                hit++;
                         }
                         return tokens.length > 0 && hit >= Math.max(1, tokens.length - 1);
                     })
                     .filter(sp -> {
                         BigDecimal finalPrice = computeFinalPrice(sp);
                         double price = finalPrice.doubleValue();
-                        if (minPrice != null && price < minPrice) return false;
-                        if (maxPrice != null && price > maxPrice) return false;
+                        if (minPrice != null && price < minPrice)
+                            return false;
+                        if (maxPrice != null && price > maxPrice)
+                            return false;
                         return true;
                     })
                     .collect(Collectors.toList());
@@ -759,14 +794,15 @@ public class AiChatServiceImpl implements AiChatService {
             matched.sort(Comparator.comparing(this::computeFinalPrice).reversed());
         } else if ("discount_desc".equalsIgnoreCase(sortBy)) {
             matched.sort(Comparator.comparing(
-                    (SanPham sp) -> sp.getPhanTramGiam() != null ? sp.getPhanTramGiam() : BigDecimal.ZERO
-            ).reversed());
+                    (SanPham sp) -> sp.getPhanTramGiam() != null ? sp.getPhanTramGiam() : BigDecimal.ZERO).reversed());
         } else {
             matched.sort(Comparator.comparing(this::computeFinalPrice));
         }
 
-        log.info("DB tool search_products -> totalVisibleInShop={}, returnedFullCatalog={}, keyword='{}', minPrice={}, maxPrice={}, returned={}",
-                visibleShopProducts.size(), returnedFullShopCatalog, rawKeyword, minPrice, maxPrice, Math.min(matched.size(), Math.max(limit, 40)));
+        log.info(
+                "DB tool search_products -> totalVisibleInShop={}, returnedFullCatalog={}, keyword='{}', minPrice={}, maxPrice={}, returned={}",
+                visibleShopProducts.size(), returnedFullShopCatalog, rawKeyword, minPrice, maxPrice,
+                Math.min(matched.size(), Math.max(limit, 40)));
 
         int effectiveLimit = returnedFullShopCatalog ? visibleShopProducts.size() : limit;
         List<Map<String, Object>> items = matched.stream().limit(effectiveLimit).map(sp -> {
@@ -794,7 +830,8 @@ public class AiChatServiceImpl implements AiChatService {
         result.put("returnedCount", items.size());
         result.put("isFullShopCatalog", returnedFullShopCatalog);
         if (returnedFullShopCatalog) {
-            result.put("instruction", "Đây là TOÀN BỘ sản phẩm đang hiển thị trong PetUp Shop. Hãy tự lọc đúng theo điều kiện giá/tên/danh mục khách hỏi dựa trên giaSauGiamVnd (và nêu giaGocVnd nếu có giảm giá) và liệt kê ĐẦY ĐỦ tất cả sản phẩm thỏa mãn, không bỏ sót.");
+            result.put("instruction",
+                    "Đây là TOÀN BỘ sản phẩm đang hiển thị trong PetUp Shop. Hãy tự lọc đúng theo điều kiện giá/tên/danh mục khách hỏi dựa trên giaSauGiamVnd (và nêu giaGocVnd nếu có giảm giá) và liệt kê ĐẦY ĐỦ tất cả sản phẩm thỏa mãn, không bỏ sót.");
         }
         result.put("products", items);
         return result;
@@ -824,8 +861,7 @@ public class AiChatServiceImpl implements AiChatService {
     private Map<String, Object> toolGetCenterStatistics() {
         long adoptable = thuCungRepository.countDangTimChuCoBaiDangHienThi();
         long caring = thuCungRepository.countByTrangThaiInAndNgayXoaIsNull(
-                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM)
-        );
+                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM));
         long adopted = thuCungRepository.countByTrangThaiAndNgayXoaIsNull(TrangThaiThuCung.DA_DUOC_NHAN_NUOI);
         long totalPets = thuCungRepository.findByNgayXoaIsNull().size();
         List<String> species = thuCungRepository.findDistinctLoai();
@@ -838,8 +874,8 @@ public class AiChatServiceImpl implements AiChatService {
                         && sp.getSoLuongTon() != null && sp.getSoLuongTon() > 0)
                 .count();
 
-        List<DonUngHo> confirmedDonations = donUngHoRepository.findByTrangThai(TrangThaiUngHo.DA_XAC_NHAN);
-        BigDecimal totalDonationMoney = confirmedDonations.stream()
+        List<DonUngHo> allDonations = donUngHoRepository.findAll();
+        BigDecimal totalDonationMoney = allDonations.stream()
                 .map(DonUngHo::getSoTien)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -852,8 +888,8 @@ public class AiChatServiceImpl implements AiChatService {
         stats.put("cacLoaiHienCo", species);
         stats.put("tongSanPhamHienThiCuaHang", visibleProducts.size());
         stats.put("soSanPhamConHang", inStockProducts);
-        stats.put("soLuotQuyenGopDaXacNhan", confirmedDonations.size());
-        stats.put("tongTienQuyenGopDaXacNhan", formatVnd(totalDonationMoney));
+        stats.put("soLuotQuyenGop", allDonations.size());
+        stats.put("tongTienQuyenGop", formatVnd(totalDonationMoney));
         return stats;
     }
 
@@ -861,8 +897,10 @@ public class AiChatServiceImpl implements AiChatService {
         String keyword = normalizeVietnamese(getStringArg(args, "keyword"));
         List<Map<String, Object>> items = vacXinRepository.findAll().stream()
                 .filter(v -> {
-                    if (keyword.isEmpty()) return true;
-                    String text = normalizeVietnamese(nullSafe(v.getTenVacXin(), "") + " " + nullSafe(v.getCongDung(), ""));
+                    if (keyword.isEmpty())
+                        return true;
+                    String text = normalizeVietnamese(
+                            nullSafe(v.getTenVacXin(), "") + " " + nullSafe(v.getCongDung(), ""));
                     return text.contains(keyword);
                 })
                 .limit(15)
@@ -896,7 +934,8 @@ public class AiChatServiceImpl implements AiChatService {
 
         List<Map<String, Object>> petList = new ArrayList<>();
         for (List<LichSuTiemChung> records : groupedByPet.values()) {
-            if (records.isEmpty()) continue;
+            if (records.isEmpty())
+                continue;
             ThuCung pet = records.get(0).getThuCung();
             Map<String, Object> entry = new LinkedHashMap<>();
             entry.put("tenThuCung", nullSafe(pet.getTenThuCung(), "Chưa đặt tên"));
@@ -904,7 +943,8 @@ public class AiChatServiceImpl implements AiChatService {
             entry.put("trangThai", translatePetStatus(pet.getTrangThai()));
             List<Map<String, Object>> shots = records.stream().map(ls -> {
                 Map<String, Object> m = new LinkedHashMap<>();
-                m.put("tenVacXin", ls.getVacXin() != null ? nullSafe(ls.getVacXin().getTenVacXin(), "Vắc xin") : "Vắc xin");
+                m.put("tenVacXin",
+                        ls.getVacXin() != null ? nullSafe(ls.getVacXin().getTenVacXin(), "Vắc xin") : "Vắc xin");
                 m.put("ngayTiem", ls.getNgayTiem() != null ? ls.getNgayTiem().format(DATE_FMT) : "Chưa ghi nhận");
                 if (ls.getGhiChu() != null && !ls.getGhiChu().isBlank()) {
                     m.put("ghiChu", truncate(ls.getGhiChu(), 120));
@@ -913,22 +953,22 @@ public class AiChatServiceImpl implements AiChatService {
             }).collect(Collectors.toList());
             entry.put("cacMuiDaTiem", shots);
             petList.add(entry);
-            if (petList.size() >= 25) break;
+            if (petList.size() >= 25)
+                break;
         }
 
         return Map.of(
                 "totalPetsWithVaccinations", petList.size(),
                 "totalVaccinationRecords", allRecords.size(),
-                "vaccinationsByPet", petList
-        );
+                "vaccinationsByPet", petList);
     }
 
     private Map<String, Object> toolGetMyOrders(NguoiDung currentUser) {
         if (currentUser == null) {
             return Map.of(
                     "authenticated", false,
-                    "message", "Người dùng chưa đăng nhập. Hãy mời họ đăng nhập tại /dang-nhap để tra cứu đơn hàng cá nhân."
-            );
+                    "message",
+                    "Người dùng chưa đăng nhập. Hãy mời họ đăng nhập tại /dang-nhap để tra cứu đơn hàng cá nhân.");
         }
         List<DonHang> orders = donHangRepository.findByNguoiDungIdOrderByNgayDatDesc(currentUser.getId());
         List<Map<String, Object>> items = orders.stream().limit(5).map(dh -> {
@@ -938,7 +978,8 @@ public class AiChatServiceImpl implements AiChatService {
             m.put("tongTien", formatVnd(dh.getTongTien()));
             m.put("trangThaiDon", dh.getTrangThai() != null ? dh.getTrangThai().name() : null);
             m.put("trangThaiThanhToan", dh.getTrangThaiThanhToan() != null ? dh.getTrangThaiThanhToan().name() : null);
-            m.put("phuongThucThanhToan", dh.getPhuongThucThanhToan() != null ? dh.getPhuongThucThanhToan().name() : null);
+            m.put("phuongThucThanhToan",
+                    dh.getPhuongThucThanhToan() != null ? dh.getPhuongThucThanhToan().name() : null);
             m.put("phuongThucNhan", dh.getPhuongThucNhan() != null ? dh.getPhuongThucNhan().name() : null);
             m.put("diaChiGiaoHang", nullSafe(dh.getDiaChiGiaoHang(), "Nhận tại trung tâm"));
             return m;
@@ -947,26 +988,25 @@ public class AiChatServiceImpl implements AiChatService {
         return Map.of(
                 "authenticated", true,
                 "totalOrders", orders.size(),
-                "recentOrders", items
-        );
+                "recentOrders", items);
     }
 
     private Map<String, Object> toolGetMyAdoptions(NguoiDung currentUser) {
         if (currentUser == null) {
             return Map.of(
                     "authenticated", false,
-                    "message", "Người dùng chưa đăng nhập. Hãy mời họ đăng nhập tại /dang-nhap để kiểm tra hồ sơ nhận nuôi cá nhân."
-            );
+                    "message",
+                    "Người dùng chưa đăng nhập. Hãy mời họ đăng nhập tại /dang-nhap để kiểm tra hồ sơ nhận nuôi cá nhân.");
         }
         List<HoSoNhanNuoi> list = hoSoNhanNuoiRepository.findByNguoiDungId(currentUser.getId());
         list.sort(Comparator.comparing(
-                HoSoNhanNuoi::getNgayGui, Comparator.nullsLast(Comparator.reverseOrder())
-        ));
+                HoSoNhanNuoi::getNgayGui, Comparator.nullsLast(Comparator.reverseOrder())));
 
         List<Map<String, Object>> items = list.stream().limit(6).map(hs -> {
+            ThuCung tc = hs.getBaiDang() != null ? hs.getBaiDang().getThuCung() : null;
             Map<String, Object> m = new LinkedHashMap<>();
-            m.put("tenThuCung", hs.getThuCung() != null ? hs.getThuCung().getTenThuCung() : "Chưa rõ");
-            m.put("loai", hs.getThuCung() != null ? nullSafe(hs.getThuCung().getLoai(), "") : "");
+            m.put("tenThuCung", tc != null ? tc.getTenThuCung() : "Chưa rõ");
+            m.put("loai", tc != null ? nullSafe(tc.getLoai(), "") : "");
             m.put("trangThai", hs.getTrangThai() != null ? hs.getTrangThai().name() : null);
             m.put("ngayGui", hs.getNgayGui() != null ? hs.getNgayGui().format(DATETIME_FMT) : null);
             m.put("ngayDuyet", hs.getNgayDuyet() != null ? hs.getNgayDuyet().format(DATETIME_FMT) : null);
@@ -977,8 +1017,7 @@ public class AiChatServiceImpl implements AiChatService {
         return Map.of(
                 "authenticated", true,
                 "totalApplications", list.size(),
-                "applications", items
-        );
+                "applications", items);
     }
 
     // =========================================================================
@@ -1002,8 +1041,7 @@ public class AiChatServiceImpl implements AiChatService {
                     "Xin chào bạn! Mình là Trợ lý AI của PetUp Đà Nẵng.\n\n"
                             + "Hiện trung tâm đang có %d bé sẵn sàng tìm chủ, %d bé đang được chăm sóc y tế và %d sản phẩm gây quỹ tại cửa hàng.\n"
                             + "Bạn cần tư vấn nhận nuôi, tìm sản phẩm hay hỗ trợ quyên góp?",
-                    adoptablePets.size(), caringCount, activeProducts.size()
-            );
+                    adoptablePets.size(), caringCount, activeProducts.size());
         }
 
         if (containsAny(norm, "tiem", "vac xin", "vacxin", "vaccine", "mui tiem", "tiem phong", "tiem chung")) {
@@ -1018,8 +1056,10 @@ public class AiChatServiceImpl implements AiChatService {
                 if (vaccines.isEmpty()) {
                     return "Hiện hệ thống chưa ghi nhận lịch sử tiêm chủng của các bé. Bạn vui lòng liên hệ trực tiếp trạm qua tab \"Chat trực tiếp\" để được hỗ trợ chi tiết nhé!";
                 }
-                StringBuilder sb = new StringBuilder("Hiện hệ thống chưa có bản ghi mũi tiêm cụ thể, danh mục vắc xin đang sử dụng tại PetUp gồm:\n");
-                vaccines.stream().limit(8).forEach(v -> sb.append("• ").append(nullSafe(v.getTenVacXin(), "Vắc xin")).append("\n"));
+                StringBuilder sb = new StringBuilder(
+                        "Hiện hệ thống chưa có bản ghi mũi tiêm cụ thể, danh mục vắc xin đang sử dụng tại PetUp gồm:\n");
+                vaccines.stream().limit(8)
+                        .forEach(v -> sb.append("• ").append(nullSafe(v.getTenVacXin(), "Vắc xin")).append("\n"));
                 return sb.toString().trim();
             }
 
@@ -1033,8 +1073,10 @@ public class AiChatServiceImpl implements AiChatService {
                 ThuCung pet = list.get(0).getThuCung();
                 String shotsSummary = list.stream()
                         .map(ls -> {
-                            String vName = ls.getVacXin() != null ? nullSafe(ls.getVacXin().getTenVacXin(), "Vắc xin") : "Vắc xin";
-                            return ls.getNgayTiem() != null ? vName + " (" + ls.getNgayTiem().format(DATE_FMT) + ")" : vName;
+                            String vName = ls.getVacXin() != null ? nullSafe(ls.getVacXin().getTenVacXin(), "Vắc xin")
+                                    : "Vắc xin";
+                            return ls.getNgayTiem() != null ? vName + " (" + ls.getNgayTiem().format(DATE_FMT) + ")"
+                                    : vName;
                         })
                         .collect(Collectors.joining(", "));
                 sb.append("• **").append(nullSafe(pet.getTenThuCung(), "Thú cưng")).append("** (")
@@ -1045,7 +1087,8 @@ public class AiChatServiceImpl implements AiChatService {
             return sb.toString();
         }
 
-        if (containsAny(norm, "quy trinh", "thu tuc", "dieu kien", "cach nhan nuoi", "dang ky nhan nuoi", "phi nhan nuoi")) {
+        if (containsAny(norm, "quy trinh", "thu tuc", "dieu kien", "cach nhan nuoi", "dang ky nhan nuoi",
+                "phi nhan nuoi")) {
             return "Quy trình nhận nuôi thú cưng tại PetUp gồm 4 bước minh bạch:\n"
                     + "1. Chọn bé phù hợp tại mục Nhận nuôi (/nhan-nuoi) và xem hồ sơ sức khỏe.\n"
                     + "2. Đăng nhập tài khoản và điền phiếu khảo sát nhận nuôi.\n"
@@ -1053,22 +1096,24 @@ public class AiChatServiceImpl implements AiChatService {
                     + "4. Ký cam kết trách nhiệm, đón bé về nhà và gửi báo cáo tình hình 3 kỳ trong 90 ngày đầu.";
         }
 
-        if (containsAny(norm, "nhan nuoi", "thu cung", "tim chu", "cho ", "meo", "be nao", "con cho", "con meo", "cun", "boss")) {
+        if (containsAny(norm, "nhan nuoi", "thu cung", "tim chu", "cho ", "meo", "be nao", "con cho", "con meo", "cun",
+                "boss")) {
             boolean wantCat = containsAny(norm, "meo", "cat");
             boolean wantDog = containsAny(norm, "cho", "cun", "dog");
 
             List<ThuCung> matched = adoptablePets.stream().filter(p -> {
                 String loaiNorm = normalizeVietnamese(p.getLoai());
-                if (wantCat && !wantDog) return loaiNorm.contains("meo");
-                if (wantDog && !wantCat) return loaiNorm.contains("cho");
+                if (wantCat && !wantDog)
+                    return loaiNorm.contains("meo");
+                if (wantDog && !wantCat)
+                    return loaiNorm.contains("cho");
                 return true;
             }).collect(Collectors.toList());
 
             if (matched.isEmpty()) {
                 return String.format(
                         "Hiện tại chưa có bé phù hợp đúng tiêu chí bạn tìm (tổng cộng có %d bé đang chờ nhận nuôi và %d bé đang được chăm sóc y tế tại trạm).",
-                        adoptablePets.size(), caringCount
-                );
+                        adoptablePets.size(), caringCount);
             }
 
             StringBuilder sb = new StringBuilder();
@@ -1077,14 +1122,16 @@ public class AiChatServiceImpl implements AiChatService {
                 sb.append("• ").append(p.getTenThuCung())
                         .append(" — ").append(nullSafe(p.getLoai(), "Thú cưng"))
                         .append(", ").append(nullSafe(p.getGioiTinh(), "Chưa rõ"));
-                if (p.getCanNang() != null) sb.append(", ").append(p.getCanNang()).append(" kg");
+                if (p.getCanNang() != null)
+                    sb.append(", ").append(p.getCanNang()).append(" kg");
                 sb.append("\n");
             });
             sb.append("\nBạn có thể vào mục Nhận nuôi (/nhan-nuoi) để xem ảnh và đăng ký gặp mặt nhé!");
             return sb.toString();
         }
 
-        if (containsAny(norm, "san pham", "cua hang", "shop", "thuc an", "hat", "pate", "sua tam", "phu kien", "do choi", "mua ", "gia ")) {
+        if (containsAny(norm, "san pham", "cua hang", "shop", "thuc an", "hat", "pate", "sua tam", "phu kien",
+                "do choi", "mua ", "gia ")) {
             if (activeProducts.isEmpty()) {
                 return "Hiện tại cửa hàng đang cập nhật thêm sản phẩm mới. Bạn vui lòng quay lại mục Cửa hàng (/cua-hang) sau ít phút nhé!";
             }
@@ -1108,8 +1155,7 @@ public class AiChatServiceImpl implements AiChatService {
         return String.format(
                 "Hiện kết nối Gemini AI đang tạm gián đoạn nên mình đang trả lời bằng dữ liệu cơ bản từ CSDL PetUp (%d bé đang chờ nhận nuôi, %d bé đã có mái ấm, %d sản phẩm tại cửa hàng).\n"
                         + "Bạn có thể hỏi về các bé đang chờ nhận nuôi, sản phẩm PetUp Shop, quy trình nhận nuôi hoặc chuyển sang tab \"Chat trực tiếp\" để gặp nhân viên nhé!",
-                adoptablePets.size(), adoptedCount, activeProducts.size()
-        );
+                adoptablePets.size(), adoptedCount, activeProducts.size());
     }
 
     // =========================================================================
@@ -1119,16 +1165,19 @@ public class AiChatServiceImpl implements AiChatService {
     private List<String> buildSuggestions(String lastMessage) {
         String norm = normalizeVietnamese(lastMessage);
         if (containsAny(norm, "nhan nuoi", "cho", "meo")) {
-            return List.of("Thống kê thú cưng hiện tại", "Tìm sản phẩm thức ăn dưới 200k", "Cách chăm sóc mèo con mới nhận nuôi");
+            return List.of("Thống kê thú cưng hiện tại", "Tìm sản phẩm thức ăn dưới 200k",
+                    "Cách chăm sóc mèo con mới nhận nuôi");
         }
         if (containsAny(norm, "san pham", "thuc an", "shop", "mua")) {
             return List.of("Có bé mèo nào đang tìm chủ?", "Các danh mục sản phẩm hiện có", "Kiểm tra đơn hàng của tôi");
         }
-        return List.of("Có bé chó/mèo nào đang chờ nhận nuôi?", "Gợi ý sản phẩm tại PetUp Shop", "Thống kê cứu hộ & quyên góp", "Mèo con 2 tháng tuổi nên ăn gì?");
+        return List.of("Có bé chó/mèo nào đang chờ nhận nuôi?", "Gợi ý sản phẩm tại PetUp Shop",
+                "Thống kê cứu hộ & quyên góp", "Mèo con 2 tháng tuổi nên ăn gì?");
     }
 
     private String translatePetStatus(TrangThaiThuCung status) {
-        if (status == null) return "Chưa rõ";
+        if (status == null)
+            return "Chưa rõ";
         return switch (status) {
             case CHO_KHAM -> "Chờ khám sức khỏe";
             case DANG_DIEU_TRI -> "Đang điều trị y tế";
@@ -1141,14 +1190,17 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private String getStringArg(JsonNode args, String field) {
-        if (args == null || !args.has(field) || args.get(field).isNull()) return "";
+        if (args == null || !args.has(field) || args.get(field).isNull())
+            return "";
         return args.get(field).asText("").trim();
     }
 
     private Double getDoubleArg(JsonNode args, String field) {
-        if (args == null || !args.has(field) || args.get(field).isNull()) return null;
+        if (args == null || !args.has(field) || args.get(field).isNull())
+            return null;
         JsonNode node = args.get(field);
-        if (node.isNumber()) return node.asDouble();
+        if (node.isNumber())
+            return node.asDouble();
         try {
             String text = node.asText("").trim();
             return text.isEmpty() ? null : Double.parseDouble(text);
@@ -1173,13 +1225,15 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private String formatVnd(BigDecimal amount) {
-        if (amount == null) return "0₫";
+        if (amount == null)
+            return "0₫";
         NumberFormat nf = NumberFormat.getInstance(new Locale("vi", "VN"));
         return nf.format(amount.longValue()) + "₫";
     }
 
     private String truncate(String s, int maxLen) {
-        if (s == null || s.isBlank()) return "";
+        if (s == null || s.isBlank())
+            return "";
         String clean = s.trim().replaceAll("\\s+", " ");
         return clean.length() <= maxLen ? clean : clean.substring(0, maxLen) + "...";
     }
@@ -1190,13 +1244,15 @@ public class AiChatServiceImpl implements AiChatService {
 
     private boolean containsAny(String source, String... keywords) {
         for (String kw : keywords) {
-            if (source.contains(kw)) return true;
+            if (source.contains(kw))
+                return true;
         }
         return false;
     }
 
     private Double normalizeVndArg(Double value) {
-        if (value == null) return null;
+        if (value == null)
+            return null;
         if (value > 0 && value < 1000) {
             return value * 1000.0;
         }
@@ -1204,7 +1260,8 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private String stripGenericKeywords(String normalized, String... genericPhrases) {
-        if (normalized == null || normalized.isBlank()) return "";
+        if (normalized == null || normalized.isBlank())
+            return "";
         String cleaned = " " + normalized.replaceAll("[^a-z0-9\\s]", " ") + " ";
         for (String phrase : genericPhrases) {
             cleaned = cleaned.replace(" " + phrase + " ", " ");
@@ -1215,7 +1272,8 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private String normalizeVietnamese(String input) {
-        if (input == null) return "";
+        if (input == null)
+            return "";
         String decomposed = Normalizer.normalize(input, Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
                 .replace('đ', 'd')

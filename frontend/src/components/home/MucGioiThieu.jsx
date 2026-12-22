@@ -14,9 +14,7 @@ export default function MucGioiThieu({ pets = [], petStats, donations = [], onNa
   const looking =
     petStats?.dangTimChu ??
     pets.filter((p) => p.trangThai === 'DANG_CHO_NHAN_NUOI').length;
-  const donationTotal = donations
-    .filter((item) => !item.trangThai || item.trangThai === 'DA_XAC_NHAN')
-    .reduce((sum, item) => sum + (Number(item.soTien) || 0), 0);
+  const donationTotal = donations.reduce((sum, item) => sum + (Number(item.soTien) || 0), 0);
 
   const stats = [
     { value: caring, label: 'bé đang được chăm sóc' },

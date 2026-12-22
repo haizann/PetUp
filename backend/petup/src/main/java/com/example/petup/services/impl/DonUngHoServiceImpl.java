@@ -5,7 +5,6 @@ import com.example.petup.dtos.request.NcbPaymentRequest;
 import com.example.petup.dtos.response.DonUngHoResponse;
 import com.example.petup.entities.DonUngHo;
 import com.example.petup.entities.NguoiDung;
-import com.example.petup.enums.TrangThaiUngHo;
 import com.example.petup.exceptions.BadRequestException;
 import com.example.petup.exceptions.ResourceNotFoundException;
 import com.example.petup.repositories.DonUngHoRepository;
@@ -46,6 +45,10 @@ public class DonUngHoServiceImpl implements DonUngHoService {
         // Kiểm tra loại ủng hộ: Tiền vs Hiện vật
         boolean isTien = request.getLoaiUngHo() == null || request.getLoaiUngHo().toUpperCase().contains("TIEN");
         String resolvedMethod = request.getPhuongThuc();
+        String finalNote = request.getGhiChu() != null && !request.getGhiChu().isBlank()
+                ? request.getGhiChu().trim()
+                : null;
+
         if (isTien) {
             if (request.getSoTien() == null || request.getSoTien().compareTo(BigDecimal.ZERO) <= 0) {
                 throw new BadRequestException("Số tiền ủng hộ phải lớn hơn 0");
@@ -55,6 +58,10 @@ public class DonUngHoServiceImpl implements DonUngHoService {
                 throw new BadRequestException("Quyên góp tiền chỉ hỗ trợ thanh toán qua Ngân hàng NCB");
             }
             resolvedMethod = "NCB";
+            if (request.getNcbPayment() != null) {
+                validateNcbPayment(request.getNcbPayment());
+                finalNote = (finalNote != null ? finalNote + " | " : "") + "[Thanh toán quyên góp NCB thành công]";
+            }
         } else {
             if (request.getNoiDungUngHo() == null || request.getNoiDungUngHo().trim().isEmpty()) {
                 throw new BadRequestException("Mô tả hiện vật ủng hộ không được để trống");
@@ -71,8 +78,8 @@ public class DonUngHoServiceImpl implements DonUngHoService {
                 .soTien(request.getSoTien())
                 .noiDungUngHo(request.getNoiDungUngHo())
                 .phuongThuc(resolvedMethod)
-                .trangThai(TrangThaiUngHo.CHO_XAC_NHAN)
                 .ngayUngHo(LocalDateTime.now())
+                .ghiChu(finalNote)
                 .build();
 
         return toResponse(repository.save(don));
@@ -107,9 +114,6 @@ public class DonUngHoServiceImpl implements DonUngHoService {
         }
 
         String normalizedPhone = ValidationUtils.normalizeAndValidatePhone(request.getSoDienThoai(), false);
-        TrangThaiUngHo resolvedStatus = (request.getTrangThai() == TrangThaiUngHo.CHO_XAC_NHAN)
-                ? TrangThaiUngHo.CHO_XAC_NHAN
-                : TrangThaiUngHo.DA_XAC_NHAN;
 
         DonUngHo don = DonUngHo.builder()
                 .nguoiDung(null)
@@ -121,8 +125,7 @@ public class DonUngHoServiceImpl implements DonUngHoService {
                         ? request.getNoiDungUngHo().trim()
                         : null)
                 .phuongThuc(resolvedMethod)
-                .trangThai(resolvedStatus)
-                .nguoiXacNhan(resolvedStatus == TrangThaiUngHo.DA_XAC_NHAN ? nguoiQuanLy : null)
+                .nguoiXacNhan(nguoiQuanLy)
                 .ngayUngHo(LocalDateTime.now())
                 .ghiChu(request.getGhiChu() != null && !request.getGhiChu().isBlank()
                         ? request.getGhiChu().trim()
@@ -136,13 +139,18 @@ public class DonUngHoServiceImpl implements DonUngHoService {
     @Transactional
     public DonUngHoResponse thanhToanNcb(UUID id, NcbPaymentRequest request) {
         DonUngHo don = findById(id);
-        if (don.getTrangThai() == TrangThaiUngHo.DA_HUY) {
-            throw new BadRequestException("Khoản quyên góp đã bị hủy, không thể tiến hành thanh toán");
-        }
-        if (don.getTrangThai() == TrangThaiUngHo.DA_XAC_NHAN) {
-            throw new BadRequestException("Khoản quyên góp này đã được thanh toán thành công trước đó");
-        }
+        validateNcbPayment(request);
 
+        don.setPhuongThuc("NCB");
+        String prevNote = don.getGhiChu() != null && !don.getGhiChu().isBlank()
+                ? don.getGhiChu() + " | "
+                : "";
+        don.setGhiChu(prevNote + "[Thanh toán quyên góp NCB thành công]");
+
+        return toResponse(repository.save(don));
+    }
+
+    private void validateNcbPayment(NcbPaymentRequest request) {
         String cleanedCard = request.getSoThe().replaceAll("[\\s-]", "").trim();
         String cleanedHolder = request.getTenChuThe().trim().replaceAll("\\s+", " ").toUpperCase();
         String cleanedIssueDate = request.getNgayPhatHanh().trim();
@@ -160,21 +168,11 @@ public class DonUngHoServiceImpl implements DonUngHoService {
         if (!cleanedOtp.matches("^\\d{6}$")) {
             throw new BadRequestException("Mã xác thực OTP phải gồm 6 chữ số.");
         }
-
-        don.setPhuongThuc("NCB");
-        don.setTrangThai(TrangThaiUngHo.DA_XAC_NHAN);
-        String prevNote = don.getGhiChu() != null && !don.getGhiChu().isBlank()
-                ? don.getGhiChu() + " | "
-                : "";
-        don.setGhiChu(prevNote + "[Thanh toán quyên góp NCB thành công]");
-
-        return toResponse(repository.save(don));
     }
 
     @Override
     public List<DonUngHoResponse> getCongKhai() {
-        return repository.findByTrangThai(TrangThaiUngHo.DA_XAC_NHAN).stream()
-                .map(this::toResponse).collect(Collectors.toList());
+        return getAll();
     }
 
     @Override
@@ -187,9 +185,12 @@ public class DonUngHoServiceImpl implements DonUngHoService {
     public List<DonUngHoResponse> getAll() {
         return repository.findAll().stream()
                 .sorted((a, b) -> {
-                    if (a.getNgayUngHo() == null && b.getNgayUngHo() == null) return 0;
-                    if (a.getNgayUngHo() == null) return 1;
-                    if (b.getNgayUngHo() == null) return -1;
+                    if (a.getNgayUngHo() == null && b.getNgayUngHo() == null)
+                        return 0;
+                    if (a.getNgayUngHo() == null)
+                        return 1;
+                    if (b.getNgayUngHo() == null)
+                        return -1;
                     return b.getNgayUngHo().compareTo(a.getNgayUngHo());
                 })
                 .map(this::toResponse).collect(Collectors.toList());
@@ -197,8 +198,7 @@ public class DonUngHoServiceImpl implements DonUngHoService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<DonUngHoResponse> filter(String keyword, TrangThaiUngHo trangThai, String loaiUngHo,
-            Pageable pageable) {
+    public Page<DonUngHoResponse> filter(String keyword, String loaiUngHo, Pageable pageable) {
         Specification<DonUngHo> specification = (root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -206,9 +206,6 @@ public class DonUngHoServiceImpl implements DonUngHoService {
                     predicates, builder, keyword, null,
                     root.get("hoTen"), root.get("soDienThoai"), root.get("noiDungUngHo"));
 
-            if (trangThai != null) {
-                predicates.add(builder.equal(root.get("trangThai"), trangThai));
-            }
             if (loaiUngHo != null && !loaiUngHo.isBlank()) {
                 predicates.add(builder.like(
                         builder.lower(root.get("loaiUngHo")),
@@ -220,58 +217,8 @@ public class DonUngHoServiceImpl implements DonUngHoService {
     }
 
     @Override
-    public List<DonUngHoResponse> getByTrangThai(TrangThaiUngHo trangThai) {
-        return repository.findByTrangThai(trangThai).stream()
-                .map(this::toResponse).collect(Collectors.toList());
-    }
-
-    @Override
     public DonUngHoResponse getById(UUID id) {
         return toResponse(findById(id));
-    }
-
-    @Override
-    @Transactional
-    public DonUngHoResponse xacNhan(UUID id, UUID nguoiXacNhanId, String ghiChu) {
-        DonUngHo don = findById(id);
-
-        if (don.getTrangThai() == TrangThaiUngHo.DA_XAC_NHAN) {
-            throw new BadRequestException("Khoản ủng hộ này đã được xác nhận thành công trước đó!");
-        }
-        if (don.getTrangThai() == TrangThaiUngHo.DA_HUY) {
-            throw new BadRequestException("Không thể xác nhận khoản ủng hộ đã bị hủy");
-        }
-
-        NguoiDung nguoiXacNhan = nguoiDungRepository.findById(nguoiXacNhanId)
-                .orElseThrow(() -> new ResourceNotFoundException("NguoiDung", "id", nguoiXacNhanId));
-
-        don.setTrangThai(TrangThaiUngHo.DA_XAC_NHAN);
-        don.setNguoiXacNhan(nguoiXacNhan);
-        if (ghiChu != null) {
-            don.setGhiChu(ghiChu);
-        }
-        return toResponse(repository.save(don));
-    }
-
-    @Override
-    @Transactional
-    public DonUngHoResponse huy(UUID id, UUID nguoiXacNhanId, String ghiChu) {
-        DonUngHo don = findById(id);
-
-        if (don.getTrangThai() == TrangThaiUngHo.DA_XAC_NHAN) {
-            throw new BadRequestException("Không thể hủy khoản ủng hộ đã được xác nhận thành công");
-        }
-
-        if (nguoiXacNhanId != null) {
-            NguoiDung nguoiXacNhan = nguoiDungRepository.findById(nguoiXacNhanId)
-                    .orElseThrow(() -> new ResourceNotFoundException("NguoiDung", "id", nguoiXacNhanId));
-            don.setNguoiXacNhan(nguoiXacNhan);
-        }
-        don.setTrangThai(TrangThaiUngHo.DA_HUY);
-        if (ghiChu != null) {
-            don.setGhiChu(ghiChu);
-        }
-        return toResponse(repository.save(don));
     }
 
     private DonUngHo findById(UUID id) {
@@ -289,7 +236,6 @@ public class DonUngHoServiceImpl implements DonUngHoService {
                 .soTien(d.getSoTien())
                 .noiDungUngHo(d.getNoiDungUngHo())
                 .phuongThuc(d.getPhuongThuc())
-                .trangThai(d.getTrangThai())
                 .nguoiXacNhanId(d.getNguoiXacNhan() != null ? d.getNguoiXacNhan().getId() : null)
                 .tenNguoiXacNhan(d.getNguoiXacNhan() != null ? d.getNguoiXacNhan().getHoTen() : null)
                 .ngayUngHo(d.getNgayUngHo())

@@ -1,6 +1,5 @@
 package com.example.petup.dtos.response;
 
-import com.example.petup.enums.TrangThaiUngHo;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,7 +20,6 @@ public class DonUngHoResponse {
     private BigDecimal soTien;
     private String noiDungUngHo;
     private String phuongThuc;
-    private TrangThaiUngHo trangThai;
     private UUID nguoiXacNhanId;
     private String tenNguoiXacNhan;
     private LocalDateTime ngayUngHo;

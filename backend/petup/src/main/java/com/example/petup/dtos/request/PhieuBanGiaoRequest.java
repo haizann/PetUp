@@ -19,6 +19,5 @@ public class PhieuBanGiaoRequest {
     private String ghiChuBanGiao;
 
     private String duongDanAnh;
-    private String anhBanGiaoSanPham;
     private String ghiChu;
 }

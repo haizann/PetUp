@@ -759,36 +759,16 @@ export default function QuanLyBanGiaoThuCung() {
                     </>
                   )}
 
-                  {(selectedItem.duongDanAnh || selectedItem.anhBanGiaoSanPham) && (
-                    <div
-                      className={`pt-2 grid grid-cols-1 gap-4 ${
-                        selectedItem.duongDanAnh && selectedItem.anhBanGiaoSanPham ? 'sm:grid-cols-2' : ''
-                      }`}
-                    >
-                      {selectedItem.duongDanAnh && (
-                        <div>
-                          <span className="text-slate-500 font-semibold block mb-1.5">Ảnh bàn giao thú cưng:</span>
-                          <a href={selectedItem.duongDanAnh} target="_blank" rel="noreferrer" title="Bấm để xem ảnh lớn">
-                            <img
-                              src={selectedItem.duongDanAnh}
-                              alt="Ảnh bàn giao thú cưng"
-                              className="h-52 w-full rounded-xl object-cover border border-slate-200 hover:opacity-95 transition"
-                            />
-                          </a>
-                        </div>
-                      )}
-                      {selectedItem.anhBanGiaoSanPham && (
-                        <div>
-                          <span className="text-slate-500 font-semibold block mb-1.5">Ảnh bàn giao sản phẩm đi kèm:</span>
-                          <a href={selectedItem.anhBanGiaoSanPham} target="_blank" rel="noreferrer" title="Bấm để xem ảnh lớn">
-                            <img
-                              src={selectedItem.anhBanGiaoSanPham}
-                              alt="Ảnh bàn giao sản phẩm"
-                              className="h-52 w-full rounded-xl object-cover border border-amber-200 hover:opacity-95 transition"
-                            />
-                          </a>
-                        </div>
-                      )}
+                  {selectedItem.duongDanAnh && (
+                    <div className="pt-2">
+                      <span className="text-slate-500 font-semibold block mb-1.5">Ảnh bàn giao thú cưng:</span>
+                      <a href={selectedItem.duongDanAnh} target="_blank" rel="noreferrer" title="Bấm để xem ảnh lớn">
+                        <img
+                          src={selectedItem.duongDanAnh}
+                          alt="Ảnh bàn giao thú cưng"
+                          className="h-52 w-full rounded-xl object-cover border border-slate-200 hover:opacity-95 transition"
+                        />
+                      </a>
                     </div>
                   )}
                 </div>
