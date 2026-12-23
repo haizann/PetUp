@@ -329,7 +329,7 @@ public class BusinessRulesTest {
 
         BaoCaoRequest req = new BaoCaoRequest();
         req.setHoSoNhanNuoiId(approvedApp.getId());
-        req.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.BINH_THUONG);
+        req.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.KHOE_MANH);
         req.setNoiDungChamSoc("Bé ăn ngủ tốt");
 
         BadRequestException ex = assertThrows(BadRequestException.class, () -> {
@@ -373,7 +373,7 @@ public class BusinessRulesTest {
         req.setHoSoNhanNuoiId(appGuid);
         req.setBaoCaoId(ky1.getId());
         req.setLanBaoCao(1);
-        req.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.BINH_THUONG);
+        req.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.KHOE_MANH);
         req.setNoiDungChamSoc("Bé ăn ngủ tốt");
 
         BadRequestException ex = assertThrows(BadRequestException.class, () -> {
@@ -440,11 +440,11 @@ public class BusinessRulesTest {
         // 1. Thiếu ngày mất -> lỗi
         BaoCaoRequest missingDateReq = new BaoCaoRequest();
         missingDateReq.setHoSoNhanNuoiId(appGuid);
-        missingDateReq.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.DA_MAT);
+        missingDateReq.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.QUA_DOI);
         missingDateReq.setNguyenNhanMat("Bệnh nặng");
         assertThrows(BadRequestException.class, () -> baoCaoService.taoBaoCao(userId, missingDateReq));
 
-        // 2. Người dùng gửi báo cáo DA_MAT -> chưa xác nhận (ngayXacNhan == null), CHƯA khóa kỳ 2 và CHƯA đổi trạng thái thú cưng
+        // 2. Người dùng gửi báo cáo QUA_DOI -> chưa xác nhận (ngayXacNhan == null), CHƯA khóa kỳ 2 và CHƯA đổi trạng thái thú cưng
         when(baoCaoRepository.findByHoSoNhanNuoiId(appGuid)).thenReturn(new java.util.ArrayList<>(List.of(ky1, ky2)));
         when(baoCaoRepository.findByHoSoNhanNuoiIdOrderByLanBaoCaoAsc(appGuid)).thenReturn(List.of(ky1, ky2));
         when(baoCaoRepository.save(any(BaoCao.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -453,13 +453,13 @@ public class BusinessRulesTest {
         validDeceasedReq.setHoSoNhanNuoiId(appGuid);
         validDeceasedReq.setBaoCaoId(ky1.getId());
         validDeceasedReq.setLanBaoCao(1);
-        validDeceasedReq.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.DA_MAT);
+        validDeceasedReq.setTinhTrangSucKhoe(TinhTrangSucKhoeBaoCao.QUA_DOI);
         validDeceasedReq.setNgayThuCungMat(nowVN.toLocalDate().minusDays(2));
         validDeceasedReq.setNguyenNhanMat("Tai nạn giao thông");
         validDeceasedReq.setHinhAnhs(List.of("https://img.test/1.jpg"));
 
         var resp = baoCaoService.taoBaoCao(userId, validDeceasedReq);
-        assertEquals(TinhTrangSucKhoeBaoCao.DA_MAT, resp.getTinhTrangSucKhoe());
+        assertEquals(TinhTrangSucKhoeBaoCao.QUA_DOI, resp.getTinhTrangSucKhoe());
         assertFalse(Boolean.TRUE.equals(resp.getDaXacNhan()));
         assertNull(resp.getNgayXacNhan());
         assertFalse(Boolean.TRUE.equals(ky2.getDaKhoa()));

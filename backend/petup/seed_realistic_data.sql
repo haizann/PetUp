@@ -359,17 +359,17 @@ SET @bc_xu_2 := UUID_TO_BIN('b701f2b5-e40c-45ce-9e1f-93686450582a');
 SET @bc_xu_3 := UUID_TO_BIN('9133b3b6-2b75-437a-8838-7f71186180f7');
 
 INSERT INTO bao_cao (id, ho_so_nhan_nuoi_id, lan_bao_cao, han_bao_cao, ngay_nop, can_nang, tinh_trang_suc_khoe, tinh_trang_an_uong, tinh_trang_sinh_hoat, tinh_trang_benh_ly, noi_dung_cham_soc, ghi_chu, da_khoa) VALUES
-(@bc_miu_1, @hs_miumiu, 1, '2026-11-13 10:00:00', '2026-11-13 18:20:00', 4.10, 'BINH_THUONG', 'Ăn hạt Royal Canin và pate rất ngon miệng', 'Chơi đùa vui vẻ, ngủ đúng giờ, đi vệ sinh đúng khay cát', 'Không có', 'Sau 1 tháng về nhà mới, Miu Miu đã quen hoàn toàn với mọi người, tăng 200g và lông mượt hơn nhiều.', 'Bé rất thích phơi nắng buổi sáng.', 0),
+(@bc_miu_1, @hs_miumiu, 1, '2026-11-13 10:00:00', '2026-11-13 18:20:00', 4.10, 'KHOE_MANH', 'Ăn hạt Royal Canin và pate rất ngon miệng', 'Chơi đùa vui vẻ, ngủ đúng giờ, đi vệ sinh đúng khay cát', 'Không có', 'Sau 1 tháng về nhà mới, Miu Miu đã quen hoàn toàn với mọi người, tăng 200g và lông mượt hơn nhiều.', 'Bé rất thích phơi nắng buổi sáng.', 0),
 (@bc_miu_2, @hs_miumiu, 2, '2026-12-13 10:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0),
 (@bc_miu_3, @hs_miumiu, 3, '2027-01-12 10:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0),
 
-(@bc_vang_1, @hs_vangoi, 1, '2026-11-03 15:00:00', '2026-11-03 19:00:00', 11.60, 'BINH_THUONG', 'Ăn ngày 2 bữa hạt trộn ức gà luộc', 'Chạy nhảy khỏe mạnh ngoài sân, biết bắt tay', 'Không có', 'Vàng Ơi hòa nhập cực nhanh, tối nào cũng ra cổng đón chủ đi làm về.', NULL, 0),
-(@bc_vang_2, @hs_vangoi, 2, '2026-12-03 15:00:00', '2026-12-11 20:15:00', 12.10, 'BINH_THUONG', 'Ăn khỏe, uống đủ nước, mới tẩy giun định kỳ', 'Rất hoạt bát, thích đi dạo biển mỗi cuối tuần', 'Không có', 'Tháng thứ 2 bé tăng cân đều, lông vàng bóng mượt, vừa tắm spa cắt móng xong.', 'Xin lỗi trung tâm vì đợt rồi nhà mình bận nên gửi trễ vài ngày ạ.', 0),
+(@bc_vang_1, @hs_vangoi, 1, '2026-11-03 15:00:00', '2026-11-03 19:00:00', 11.60, 'KHOE_MANH', 'Ăn ngày 2 bữa hạt trộn ức gà luộc', 'Chạy nhảy khỏe mạnh ngoài sân, biết bắt tay', 'Không có', 'Vàng Ơi hòa nhập cực nhanh, tối nào cũng ra cổng đón chủ đi làm về.', NULL, 0),
+(@bc_vang_2, @hs_vangoi, 2, '2026-12-03 15:00:00', '2026-12-11 20:15:00', 12.10, 'KHOE_MANH', 'Ăn khỏe, uống đủ nước, mới tẩy giun định kỳ', 'Rất hoạt bát, thích đi dạo biển mỗi cuối tuần', 'Không có', 'Tháng thứ 2 bé tăng cân đều, lông vàng bóng mượt, vừa tắm spa cắt móng xong.', 'Xin lỗi trung tâm vì đợt rồi nhà mình bận nên gửi trễ vài ngày ạ.', 0),
 (@bc_vang_3, @hs_vangoi, 3, '2027-01-02 15:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0),
 
-(@bc_xu_1, @hs_xu, 1, '2026-10-04 10:00:00', '2026-10-04 16:00:00', 5.50, 'BINH_THUONG', 'Ăn hạt mềm ngâm nước ấm rất đều', 'Ngủ ngon, đi dạo nhẹ quanh nhà mỗi chiều', 'Không có', 'Bé Xù đã quen giường mới, rất ngoan và quấn chủ.', NULL, 0),
-(@bc_xu_2, @hs_xu, 2, '2026-11-03 10:00:00', '2026-11-03 17:30:00', 5.60, 'BINH_THUONG', 'Ăn tốt, bổ sung dầu cá Omega-3 hằng ngày', 'Tinh thần vui vẻ, lông trắng sạch sẽ', 'Không có', 'Đã đưa bé đi kiểm tra răng miệng định kỳ tại phòng khám, bác sĩ khen chăm tốt.', NULL, 0),
-(@bc_xu_3, @hs_xu, 3, '2026-12-03 10:00:00', '2026-12-03 19:45:00', 5.65, 'BINH_THUONG', 'Ăn uống ổn định, duy trì cân nặng lý tưởng', 'Khỏe mạnh, hạnh phúc cùng gia đình', 'Không có', 'Hoàn thành 90 ngày đồng hành cùng PetUp, cảm ơn trung tâm đã kết nối gia đình mình với bé Xù!', NULL, 0);
+(@bc_xu_1, @hs_xu, 1, '2026-10-04 10:00:00', '2026-10-04 16:00:00', 5.50, 'ON_DINH', 'Ăn hạt mềm ngâm nước ấm rất đều', 'Ngủ ngon, đi dạo nhẹ quanh nhà mỗi chiều', 'Không có', 'Bé Xù đã quen giường mới, rất ngoan và quấn chủ.', NULL, 0),
+(@bc_xu_2, @hs_xu, 2, '2026-11-03 10:00:00', '2026-11-03 17:30:00', 5.60, 'ON_DINH', 'Ăn tốt, bổ sung dầu cá Omega-3 hằng ngày', 'Tinh thần vui vẻ, lông trắng sạch sẽ', 'Không có', 'Đã đưa bé đi kiểm tra răng miệng định kỳ tại phòng khám, bác sĩ khen chăm tốt.', NULL, 0),
+(@bc_xu_3, @hs_xu, 3, '2026-12-03 10:00:00', '2026-12-03 19:45:00', 5.65, 'KHOE_MANH', 'Ăn uống ổn định, duy trì cân nặng lý tưởng', 'Khỏe mạnh, hạnh phúc cùng gia đình', 'Không có', 'Hoàn thành 90 ngày đồng hành cùng PetUp, cảm ơn trung tâm đã kết nối gia đình mình với bé Xù!', NULL, 0);
 
 INSERT INTO hinh_anh_bao_cao (id, bao_cao_id, duong_dan_anh, thu_tu) VALUES
 (UUID_TO_BIN(UUID()), @bc_miu_1, 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=900&q=85', 1),

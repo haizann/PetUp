@@ -33,9 +33,25 @@ import {
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80';
 
 function formatReportHealth(status) {
-  if (status === 'DA_MAT') return 'Đã mất';
-  if (status === 'BINH_THUONG') return 'Bình thường';
+  if (status === 'QUA_DOI') return 'Qua đời';
+  if (status === 'KHOE_MANH') return 'Khỏe mạnh';
+  if (status === 'ON_DINH') return 'Ổn định';
+  if (status === 'CAN_THEO_DOI') return 'Cần theo dõi';
   return status || '—';
+}
+
+function getReportHealthBadgeCls(status) {
+  if (status === 'QUA_DOI') return 'bg-rose-100 text-rose-800';
+  if (status === 'CAN_THEO_DOI') return 'bg-amber-100 text-amber-800';
+  if (status === 'ON_DINH') return 'bg-sky-50 text-sky-700';
+  return 'bg-emerald-50 text-emerald-700';
+}
+
+function getReportHealthTextCls(status) {
+  if (status === 'QUA_DOI') return 'text-rose-700';
+  if (status === 'CAN_THEO_DOI') return 'text-amber-700';
+  if (status === 'ON_DINH') return 'text-sky-700';
+  return 'text-emerald-700';
 }
 
 function getReportImages(report) {
@@ -142,13 +158,13 @@ export default function QuanLyBaoCaoSauNhanNuoi() {
       const isDeceasedConfirmed = g.periods.some(
         (p) =>
           (Boolean(p.ngayNop || p.ngayBaoCao) || p.trangThai === 'DA_NOP') &&
-          p.tinhTrangSucKhoe === 'DA_MAT' &&
+          p.tinhTrangSucKhoe === 'QUA_DOI' &&
           Boolean(p.daXacNhan || p.ngayXacNhan)
       );
       const isDeceasedPending = !isDeceasedConfirmed && g.periods.some(
         (p) =>
           (Boolean(p.ngayNop || p.ngayBaoCao) || p.trangThai === 'DA_NOP') &&
-          p.tinhTrangSucKhoe === 'DA_MAT'
+          p.tinhTrangSucKhoe === 'QUA_DOI'
       );
 
       return {
@@ -278,7 +294,7 @@ export default function QuanLyBaoCaoSauNhanNuoi() {
     try {
       const res = await evaluateReport(selectedReport.id, ratingStars, staffComment.trim());
       if (res?.success !== false) {
-        const wasDeceased = selectedReport.tinhTrangSucKhoe === 'DA_MAT';
+        const wasDeceased = selectedReport.tinhTrangSucKhoe === 'QUA_DOI';
         setIsDetailModalOpen(false);
         setSelectedReport(null);
         await loadReports();
@@ -550,10 +566,10 @@ export default function QuanLyBaoCaoSauNhanNuoi() {
                                       const isSubmitted = Boolean(submittedAt) || report.trangThai === 'DA_NOP';
                                       const savedStars = report.soSaoDanhGia ?? latestEval?.soSao ?? null;
                                       const savedComment = report.nhanXetTrungTam ?? latestEval?.nhanXet ?? '';
-                                      const isDeceasedReport = report.tinhTrangSucKhoe === 'DA_MAT';
+                                      const isDeceasedReport = report.tinhTrangSucKhoe === 'QUA_DOI';
                                       const reportImages = getReportImages(report);
                                       const contentText = isDeceasedReport
-                                        ? (report.nguyenNhanMat || 'Đã mất')
+                                        ? (report.nguyenNhanMat || 'Qua đời')
                                         : (report.noiDungChamSoc || formatReportHealth(report.tinhTrangSucKhoe));
 
                                       const isPendingEval = isSubmitted && !isEvaluated;
@@ -620,11 +636,7 @@ export default function QuanLyBaoCaoSauNhanNuoi() {
                                                 )}
                                                 <div className="min-w-0">
                                                   <div className="flex items-center gap-1.5">
-                                                    <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
-                                                      isDeceasedReport
-                                                        ? 'bg-rose-100 text-rose-800'
-                                                        : 'bg-emerald-50 text-emerald-700'
-                                                    }`}>
+                                                    <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${getReportHealthBadgeCls(report.tinhTrangSucKhoe)}`}>
                                                       {formatReportHealth(report.tinhTrangSucKhoe)}
                                                     </span>
                                                     {isDeceasedReport && report.ngayThuCungMat && (
@@ -739,7 +751,7 @@ export default function QuanLyBaoCaoSauNhanNuoi() {
       {selectedReport && (() => {
         const modalImages = getReportImages(selectedReport);
         const activeImageUrl = modalImages[selectedImageIdx] || modalImages[0] || selectedReport.hinhAnhThuCung || FALLBACK_IMAGE;
-        const isDeceasedSelected = selectedReport.tinhTrangSucKhoe === 'DA_MAT';
+        const isDeceasedSelected = selectedReport.tinhTrangSucKhoe === 'QUA_DOI';
 
         return (
         <Modal
@@ -808,7 +820,7 @@ export default function QuanLyBaoCaoSauNhanNuoi() {
               <div>Ngày gửi: <strong>{formatDateTime(selectedReport.ngayNop || selectedReport.ngayBaoCao)}</strong></div>
               <div>
                 Sức khỏe:{' '}
-                <strong className={isDeceasedSelected ? 'text-rose-700' : 'text-emerald-700'}>
+                <strong className={getReportHealthTextCls(selectedReport.tinhTrangSucKhoe)}>
                   {formatReportHealth(selectedReport.tinhTrangSucKhoe)}
                 </strong>
               </div>

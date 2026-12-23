@@ -505,11 +505,11 @@ public class ThuCungServiceImpl implements ThuCungService {
                 if (t.getTrangThai() == TrangThaiThuCung.DA_MAT && baoCaoRepository != null) {
                     List<BaoCao> reports = baoCaoRepository.findByHoSoNhanNuoiIdOrderByLanBaoCaoAsc(handedOverApp.getId());
                     BaoCao deceasedReport = reports.stream()
-                            .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT
+                            .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.QUA_DOI
                                     && bc.getDanhGiaBaoCaos() != null && !bc.getDanhGiaBaoCaos().isEmpty())
                             .findFirst()
                             .orElseGet(() -> reports.stream()
-                                    .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT && bc.getNgayNop() != null)
+                                    .filter(bc -> bc.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.QUA_DOI && bc.getNgayNop() != null)
                                     .findFirst()
                                     .orElse(null));
                     if (deceasedReport != null) {

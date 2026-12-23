@@ -211,11 +211,12 @@ public class BaoCaoServiceImpl implements BaoCaoService {
 
         TinhTrangSucKhoeBaoCao sucKhoe = request.getTinhTrangSucKhoe();
         if (sucKhoe == null) {
-            throw new BadRequestException("Vui lòng chọn tình trạng sức khỏe của thú cưng (Bình thường hoặc Đã mất)");
+            throw new BadRequestException(
+                    "Vui lòng chọn tình trạng sức khỏe của thú cưng (Khỏe mạnh, Ổn định, Cần theo dõi hoặc Qua đời)");
         }
 
         LocalDate todayVN = LocalDate.now(VN_ZONE);
-        if (sucKhoe == TinhTrangSucKhoeBaoCao.DA_MAT) {
+        if (sucKhoe == TinhTrangSucKhoeBaoCao.QUA_DOI) {
             if (request.getNgayThuCungMat() == null) {
                 throw new BadRequestException("Vui lòng nhập ngày thú cưng mất");
             }
@@ -244,7 +245,7 @@ public class BaoCaoServiceImpl implements BaoCaoService {
 
         boolean daXacNhanMatTruocDo = kyBaoCaos.stream()
                 .anyMatch(b -> b.getNgayNop() != null
-                        && b.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT
+                        && b.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.QUA_DOI
                         && isDaXacNhan(b));
         if (daXacNhanMatTruocDo) {
             throw new BadRequestException(
@@ -337,7 +338,7 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         targetKy.setGhiChu(trimOrNull(request.getGhiChu()));
         targetKy.setDaKhoa(false);
 
-        if (sucKhoe == TinhTrangSucKhoeBaoCao.DA_MAT) {
+        if (sucKhoe == TinhTrangSucKhoeBaoCao.QUA_DOI) {
             targetKy.setNgayThuCungMat(request.getNgayThuCungMat());
             targetKy.setNguyenNhanMat(request.getNguyenNhanMat().trim());
             targetKy.setCanNang(null);
@@ -627,7 +628,7 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         // Nếu quản lý xác nhận báo cáo thú cưng đã mất -> khóa toàn bộ các kỳ báo cáo
         // sau (da_khoa = true)
         // và cập nhật trạng thái thú cưng sang DA_MAT
-        if (baoCao.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.DA_MAT && baoCao.getHoSoNhanNuoi() != null) {
+        if (baoCao.getTinhTrangSucKhoe() == TinhTrangSucKhoeBaoCao.QUA_DOI && baoCao.getHoSoNhanNuoi() != null) {
             HoSoNhanNuoi hoSo = baoCao.getHoSoNhanNuoi();
             List<BaoCao> allPeriods = baoCaoRepository.findByHoSoNhanNuoiIdOrderByLanBaoCaoAsc(hoSo.getId());
             Integer currentLan = baoCao.getLanBaoCao();

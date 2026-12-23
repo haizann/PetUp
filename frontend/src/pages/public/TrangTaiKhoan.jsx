@@ -371,9 +371,18 @@ function isPeriodEligibleToSubmit(period) {
 }
 
 function formatReportHealthLabel(val) {
-  if (val === 'DA_MAT') return 'Đã mất';
-  if (val === 'BINH_THUONG') return 'Bình thường';
-  return val || 'Bình thường';
+  if (val === 'QUA_DOI') return 'Qua đời';
+  if (val === 'KHOE_MANH') return 'Khỏe mạnh';
+  if (val === 'ON_DINH') return 'Ổn định';
+  if (val === 'CAN_THEO_DOI') return 'Cần theo dõi';
+  return val || 'Khỏe mạnh';
+}
+
+function getReportHealthTextColor(val) {
+  if (val === 'QUA_DOI') return 'text-rose-700';
+  if (val === 'CAN_THEO_DOI') return 'text-amber-700';
+  if (val === 'ON_DINH') return 'text-sky-700';
+  return 'text-emerald-700';
 }
 
 function getReportImages(report) {
@@ -442,11 +451,11 @@ function getFollowUpStatus(ngayBanGiaoThucTe, petReports = []) {
   const submittedCount = sortedPeriods.filter(
     r => resolveReportPeriodStatus(r) === 'DA_NOP'
   ).length;
-  // Chỉ khóa theo dõi khi báo cáo Đã mất đã được quản lý xác nhận (ngayXacNhan != null)
+  // Chỉ khóa theo dõi khi báo cáo Qua đời đã được quản lý xác nhận
   const isDeceased = sortedPeriods.some(
     r =>
       resolveReportPeriodStatus(r) === 'DA_NOP' &&
-      r.tinhTrangSucKhoe === 'DA_MAT' &&
+      r.tinhTrangSucKhoe === 'QUA_DOI' &&
       Boolean(r.daXacNhan || r.ngayXacNhan)
   );
   const eligiblePeriods = isDeceased ? [] : sortedPeriods.filter(isPeriodEligibleToSubmit);
@@ -580,7 +589,7 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
     baoCaoId: '',
     lanBaoCao: 1,
     canNang: '',
-    tinhTrangSucKhoe: 'BINH_THUONG',
+    tinhTrangSucKhoe: 'KHOE_MANH',
     ngayThuCungMat: '',
     nguyenNhanMat: '',
     tinhTrangAnUong: '',
@@ -1484,7 +1493,7 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
       baoCaoId: selectedPeriod.id || '',
       lanBaoCao: selectedPeriod.lanBaoCao || 1,
       canNang: '',
-      tinhTrangSucKhoe: 'BINH_THUONG',
+      tinhTrangSucKhoe: 'KHOE_MANH',
       ngayThuCungMat: '',
       nguyenNhanMat: '',
       tinhTrangAnUong: '',
@@ -1580,7 +1589,7 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
       }
     }
 
-    if (reportForm.tinhTrangSucKhoe === 'DA_MAT') {
+    if (reportForm.tinhTrangSucKhoe === 'QUA_DOI') {
       if (!reportForm.ngayThuCungMat) {
         showToast('Vui lòng chọn ngày thú cưng mất!', 'warning');
         return;
@@ -1610,13 +1619,13 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
   const handleConfirmSubmitReport = async () => {
     setSubmittingReport(true);
     try {
-      const isDeceased = reportForm.tinhTrangSucKhoe === 'DA_MAT';
+      const isDeceased = reportForm.tinhTrangSucKhoe === 'QUA_DOI';
       const images = (reportForm.hinhAnhs || []).filter(Boolean);
       const payload = {
         hoSoNhanNuoiId: reportForm.hoSoNhanNuoiId,
         baoCaoId: reportForm.baoCaoId || null,
         lanBaoCao: reportForm.lanBaoCao ? Number(reportForm.lanBaoCao) : null,
-        tinhTrangSucKhoe: reportForm.tinhTrangSucKhoe || 'BINH_THUONG',
+        tinhTrangSucKhoe: reportForm.tinhTrangSucKhoe || 'KHOE_MANH',
         ngayThuCungMat: isDeceased ? reportForm.ngayThuCungMat : null,
         nguyenNhanMat: isDeceased ? reportForm.nguyenNhanMat.trim() : null,
         canNang: !isDeceased && reportForm.canNang ? Number(reportForm.canNang) : null,
@@ -3814,11 +3823,11 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
                                                       </div>
                                                       <div className="flex items-center justify-between text-slate-600">
                                                         <span>Sức khỏe:</span>
-                                                        <strong className={rep.tinhTrangSucKhoe === 'DA_MAT' ? 'text-rose-700' : 'text-emerald-700'}>
+                                                        <strong className={getReportHealthTextColor(rep.tinhTrangSucKhoe)}>
                                                           {formatReportHealthLabel(rep.tinhTrangSucKhoe)}
                                                         </strong>
                                                       </div>
-                                                      {rep.tinhTrangSucKhoe === 'DA_MAT' ? (
+                                                      {rep.tinhTrangSucKhoe === 'QUA_DOI' ? (
                                                         rep.ngayThuCungMat && (
                                                           <div className="flex items-center justify-between text-slate-600">
                                                             <span>Ngày bé mất:</span>
@@ -4044,11 +4053,11 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
                                 </div>
                                 <div className="flex justify-between py-1 border-b border-slate-200/60">
                                   <span className="text-slate-500">Tình trạng sức khỏe:</span>
-                                  <strong className={selectedReportDetail.tinhTrangSucKhoe === 'DA_MAT' ? 'text-rose-700' : 'text-emerald-700'}>
+                                  <strong className={getReportHealthTextColor(selectedReportDetail.tinhTrangSucKhoe)}>
                                     {formatReportHealthLabel(selectedReportDetail.tinhTrangSucKhoe)}
                                   </strong>
                                 </div>
-                                {selectedReportDetail.tinhTrangSucKhoe === 'DA_MAT' ? (
+                                {selectedReportDetail.tinhTrangSucKhoe === 'QUA_DOI' ? (
                                   <>
                                     <div className="flex justify-between py-1 border-b border-slate-200/60">
                                       <span className="text-slate-500">Ngày thú cưng mất:</span>
@@ -4091,7 +4100,7 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
                             {(selectedReportDetail.noiDungChamSoc || selectedReportDetail.ghiChu) && (
                               <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
                                 <h4 className="font-bold text-slate-800 uppercase tracking-wider text-[11px]">
-                                  {selectedReportDetail.tinhTrangSucKhoe === 'DA_MAT' ? 'Ghi chú bổ sung' : 'Nội dung báo cáo chăm sóc'}
+                                  {selectedReportDetail.tinhTrangSucKhoe === 'QUA_DOI' ? 'Ghi chú bổ sung' : 'Nội dung báo cáo chăm sóc'}
                                 </h4>
                                 {selectedReportDetail.noiDungChamSoc && (
                                   <p className="text-slate-700 leading-relaxed whitespace-pre-line">
@@ -5361,43 +5370,36 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
                       Tình trạng sức khỏe <span className="text-rose-500">*</span>
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setReportForm((prev) => ({
-                            ...prev,
-                            tinhTrangSucKhoe: 'BINH_THUONG',
-                            ngayThuCungMat: '',
-                            nguyenNhanMat: ''
-                          }))
-                        }
-                        className={`px-3 py-2 rounded-xl border text-xs font-bold transition ${reportForm.tinhTrangSucKhoe !== 'DA_MAT'
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-500/15'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                      {[
+                        { value: 'KHOE_MANH', label: 'Khỏe mạnh', activeCls: 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-500/15' },
+                        { value: 'ON_DINH', label: 'Ổn định', activeCls: 'bg-sky-50 border-sky-500 text-sky-800 ring-2 ring-sky-500/15' },
+                        { value: 'CAN_THEO_DOI', label: 'Cần theo dõi', activeCls: 'bg-amber-50 border-amber-500 text-amber-800 ring-2 ring-amber-500/15' },
+                        { value: 'QUA_DOI', label: 'Qua đời', activeCls: 'bg-rose-50 border-rose-500 text-rose-800 ring-2 ring-rose-500/15' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() =>
+                            setReportForm((prev) => ({
+                              ...prev,
+                              tinhTrangSucKhoe: opt.value,
+                              ...(opt.value !== 'QUA_DOI' ? { ngayThuCungMat: '', nguyenNhanMat: '' } : {})
+                            }))
+                          }
+                          className={`px-3 py-2 rounded-xl border text-xs font-bold transition ${
+                            reportForm.tinhTrangSucKhoe === opt.value
+                              ? opt.activeCls
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
-                      >
-                        Bình thường
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setReportForm((prev) => ({
-                            ...prev,
-                            tinhTrangSucKhoe: 'DA_MAT'
-                          }))
-                        }
-                        className={`px-3 py-2 rounded-xl border text-xs font-bold transition ${reportForm.tinhTrangSucKhoe === 'DA_MAT'
-                          ? 'bg-rose-50 border-rose-500 text-rose-800 ring-2 ring-rose-500/15'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                          }`}
-                      >
-                        Đã mất
-                      </button>
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>
 
-                {reportForm.tinhTrangSucKhoe === 'DA_MAT' ? (
+                {reportForm.tinhTrangSucKhoe === 'QUA_DOI' ? (
                   <div className="space-y-3.5 p-3.5 rounded-xl bg-rose-50/50 border border-rose-200/80">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
@@ -5523,10 +5525,10 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-bold text-slate-700">
-                      {reportForm.tinhTrangSucKhoe === 'DA_MAT'
+                      {reportForm.tinhTrangSucKhoe === 'QUA_DOI'
                         ? 'Hình ảnh đính kèm (tùy chọn)'
                         : 'Hình ảnh minh chứng thực tế của thú cưng'}
-                      {reportForm.tinhTrangSucKhoe !== 'DA_MAT' && <span className="text-rose-500"> *</span>}
+                      {reportForm.tinhTrangSucKhoe !== 'QUA_DOI' && <span className="text-rose-500"> *</span>}
                     </label>
                     <span className="text-[11px] text-slate-400 font-medium">
                       {(reportForm.hinhAnhs || []).length} / 8 ảnh
@@ -5631,8 +5633,8 @@ export default function TrangTaiKhoan({ currentUser, showToast, onAddToCart, onR
               <span>Xác nhận gửi báo cáo định kỳ</span>
             </div>
             <p className="text-slate-600 leading-relaxed">
-              {reportForm.tinhTrangSucKhoe === 'DA_MAT'
-                ? 'Bạn có chắc chắn muốn gửi báo cáo xác nhận thú cưng đã mất tới Trung tâm Cứu trợ PetUp không? Sau khi gửi, quản lý trung tâm sẽ xem xét và xác nhận báo cáo trước khi khóa các kỳ báo cáo tiếp theo.'
+              {reportForm.tinhTrangSucKhoe === 'QUA_DOI'
+                ? 'Bạn có chắc chắn muốn gửi báo cáo xác nhận thú cưng đã qua đời tới Trung tâm Cứu trợ PetUp không? Sau khi gửi, quản lý trung tâm sẽ xem xét và xác nhận báo cáo trước khi khóa các kỳ báo cáo tiếp theo.'
                 : 'Bạn có chắc chắn muốn gửi báo cáo tình trạng thú cưng này tới Trung tâm Cứu trợ PetUp không? Sau khi gửi, quản lý trung tâm sẽ xem xét và xác nhận trên hệ thống.'}
             </p>
             <div className="flex justify-end gap-2 pt-2">

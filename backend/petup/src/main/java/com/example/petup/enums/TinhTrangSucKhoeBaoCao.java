@@ -1,6 +1,8 @@
 package com.example.petup.enums;
 
 public enum TinhTrangSucKhoeBaoCao {
-    BINH_THUONG,
-    DA_MAT
+    KHOE_MANH,
+    ON_DINH,
+    CAN_THEO_DOI,
+    QUA_DOI
 }

@@ -232,7 +232,7 @@ export function AdminDataProvider({ children }) {
             ngayNop: submittedAt ? submittedAt.substring(0, 10) : '',
             ngayBaoCao: submittedAt ? submittedAt.substring(0, 10) : '',
             canNang: r.canNang != null ? Number(r.canNang) : null,
-            tinhTrangSucKhoe: r.tinhTrangSucKhoe || 'BINH_THUONG',
+            tinhTrangSucKhoe: r.tinhTrangSucKhoe || 'KHOE_MANH',
             ngayThuCungMat: r.ngayThuCungMat || null,
             nguyenNhanMat: r.nguyenNhanMat || '',
             tinhTrangAnUong: r.tinhTrangAnUong || '',

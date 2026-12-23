@@ -1622,12 +1622,22 @@ export default function QuanLyDonNhanNuoi() {
                                 {/* Cột trái (7/12): Thông tin tình trạng thú cưng và hình ảnh minh chứng */}
                                 <div className="lg:col-span-7 space-y-3">
                                   {(() => {
-                                    const isDeceasedRep = report.tinhTrangSucKhoe === 'DA_MAT';
-                                    const healthLabel = isDeceasedRep
-                                      ? 'Đã mất'
-                                      : report.tinhTrangSucKhoe === 'BINH_THUONG'
-                                        ? 'Bình thường'
-                                        : (report.tinhTrangSucKhoe || '—');
+                                    const isDeceasedRep = report.tinhTrangSucKhoe === 'QUA_DOI';
+                                    const healthLabelMap = {
+                                      KHOE_MANH: 'Khỏe mạnh',
+                                      ON_DINH: 'Ổn định',
+                                      CAN_THEO_DOI: 'Cần theo dõi',
+                                      QUA_DOI: 'Qua đời'
+                                    };
+                                    const healthLabel = healthLabelMap[report.tinhTrangSucKhoe] || report.tinhTrangSucKhoe || '—';
+                                    const healthColorCls =
+                                      report.tinhTrangSucKhoe === 'QUA_DOI'
+                                        ? 'text-rose-700'
+                                        : report.tinhTrangSucKhoe === 'CAN_THEO_DOI'
+                                          ? 'text-amber-700'
+                                          : report.tinhTrangSucKhoe === 'ON_DINH'
+                                            ? 'text-sky-700'
+                                            : 'text-emerald-700';
                                     const repImgs = Array.isArray(report.hinhAnhs) && report.hinhAnhs.length > 0
                                       ? report.hinhAnhs.filter(Boolean)
                                       : (report.hinhAnh ? [report.hinhAnh] : []);
@@ -1636,7 +1646,7 @@ export default function QuanLyDonNhanNuoi() {
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                           <div className="p-2.5 rounded-xl bg-white border border-slate-200/80">
                                             <span className="text-slate-400 block text-[11px]">Tình trạng sức khỏe</span>
-                                            <strong className={isDeceasedRep ? 'text-rose-700' : 'text-emerald-700'}>
+                                            <strong className={healthColorCls}>
                                               {healthLabel}
                                             </strong>
                                           </div>
