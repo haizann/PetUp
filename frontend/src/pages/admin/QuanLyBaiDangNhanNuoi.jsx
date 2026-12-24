@@ -9,6 +9,7 @@ import { formatNhomTuoi } from '../../utils/hoTroThuCung';
 import {
   Megaphone,
   Eye,
+  EyeOff,
   Trash2,
   ShieldAlert,
   Edit2,
@@ -245,6 +246,32 @@ export default function QuanLyBaiDangNhanNuoi() {
     });
     setIsAddModalOpen(true);
     await fetchEligiblePetsFromBackend();
+  };
+
+  const handleTogglePostVisibility = async (post) => {
+    if (!post || !canEditPost(post)) {
+      showToast('Chỉ có thể thay đổi trạng thái hiển thị khi thú cưng đang ở trạng thái Chờ nhận nuôi!', 'warning');
+      return;
+    }
+    const nextVisible = !Boolean(post.trangThai);
+    setSubmitting(true);
+    try {
+      const res = await updateAdoptionPost(post.id, { trangThai: nextVisible });
+      if (res?.success !== false) {
+        showToast(nextVisible ? 'Đã bật hiển thị bài đăng nhận nuôi!' : 'Đã ẩn bài đăng nhận nuôi!', 'success');
+        if (selectedPost && String(selectedPost.id) === String(post.id)) {
+          setSelectedPost((prev) => (prev ? { ...prev, trangThai: nextVisible } : prev));
+        }
+        await loadPosts({ silent: true });
+        if (refreshData) await refreshData();
+      } else {
+        showToast('Lỗi: ' + (res?.message || 'Không thể cập nhật trạng thái bài đăng'), 'error');
+      }
+    } catch (err) {
+      showToast('Lỗi kết nối: ' + err.message, 'error');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleOpenEdit = async (post) => {
@@ -544,7 +571,7 @@ export default function QuanLyBaiDangNhanNuoi() {
                       {post.tenNguoiDang || post.nguoiDang}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
-                      {post.ngayDang}
+                      {formatDateTime(post.ngayDang)}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <StatusBadge
@@ -554,6 +581,18 @@ export default function QuanLyBaiDangNhanNuoi() {
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1">
+                        {canEditPost(post) && !post.trangThai && (
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() => handleTogglePostVisibility(post)}
+                            className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-semibold inline-flex items-center gap-1 transition disabled:opacity-50"
+                            title="Hiển thị bài đăng lên trang nhận nuôi"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Hiển thị</span>
+                          </button>
+                        )}
                         <button
                           onClick={() => { setSelectedPost(post); setIsDetailModalOpen(true); }}
                           className="p-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition"
@@ -929,7 +968,22 @@ export default function QuanLyBaiDangNhanNuoi() {
             <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-500">
               Người đăng: <strong className="text-slate-700">{selectedPost.tenNguoiDang || selectedPost.nguoiDang}</strong> • Thú cưng: <strong className="text-slate-700">{selectedPost.tenThuCung}</strong> ({selectedPost.thuCungId})
             </div>
-            <div className="flex justify-end pt-2">
+            <div className="flex justify-end gap-2 pt-2">
+              {canEditPost(selectedPost) && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleTogglePostVisibility(selectedPost)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition disabled:opacity-50 ${
+                    selectedPost.trangThai
+                      ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+                  }`}
+                >
+                  {selectedPost.trangThai ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  <span>{selectedPost.trangThai ? 'Ẩn bài đăng' : 'Hiển thị bài đăng'}</span>
+                </button>
+              )}
               <button
                 onClick={() => setIsDetailModalOpen(false)}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-medium text-xs transition"

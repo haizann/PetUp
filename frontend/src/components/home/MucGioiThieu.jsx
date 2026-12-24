@@ -7,7 +7,7 @@ const ABOUT_PHOTO =
 export default function MucGioiThieu({ pets = [], petStats, donations = [], onNavigate }) {
   const caring =
     petStats?.dangChamSoc ??
-    pets.filter((p) => ['DANG_DIEU_TRI', 'CHO_KHAM'].includes(p.trangThai)).length;
+    pets.filter((p) => ['DANG_DIEU_TRI', 'CHO_KHAM', 'CHO_KHAM_LAI'].includes(p.trangThai)).length;
   const adopted =
     petStats?.daCoMaiAm ??
     pets.filter((p) => p.trangThai === 'DA_DUOC_NHAN_NUOI').length;

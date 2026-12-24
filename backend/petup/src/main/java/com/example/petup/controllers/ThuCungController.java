@@ -90,14 +90,13 @@ public class ThuCungController {
 
     /** Bác sĩ thú y chỉ được nhìn thấy thú cưng thuộc phạm vi khám và điều trị. */
     private static final java.util.Set<TrangThaiThuCung> PHAM_VI_BAC_SI = java.util.EnumSet
-            .of(TrangThaiThuCung.CHO_KHAM, TrangThaiThuCung.DANG_DIEU_TRI);
+            .of(TrangThaiThuCung.CHO_KHAM, TrangThaiThuCung.CHO_KHAM_LAI, TrangThaiThuCung.DANG_DIEU_TRI);
 
     /**
-     * Trạng thái mà Quản lý/Nhân viên cứu trợ được tự đặt (khám lại, tạm ngưng, đã
-     * mất do tiếp nhận...).
+     * Trạng thái mà Quản lý/Nhân viên cứu trợ được tự đặt (khám lại, tạm ngưng).
      */
     private static final java.util.Set<TrangThaiThuCung> TRANG_THAI_NHAN_SU_CUU_TRO_DUOC_DAT = java.util.EnumSet
-            .of(TrangThaiThuCung.CHO_KHAM, TrangThaiThuCung.TAM_NGUNG_NHAN_NUOI);
+            .of(TrangThaiThuCung.CHO_KHAM_LAI, TrangThaiThuCung.TAM_NGUNG_NHAN_NUOI);
 
     private boolean laBacSi(com.example.petup.config.CustomUserDetails userDetails) {
         return userDetails != null && userDetails.getNguoiDung() != null
@@ -169,6 +168,12 @@ public class ThuCungController {
             if (hienTai == TrangThaiThuCung.DA_DUOC_NHAN_NUOI || hienTai == TrangThaiThuCung.DA_MAT) {
                 throw new com.example.petup.exceptions.BadRequestException(
                         "Thú cưng đã nhận nuôi hoặc đã mất, không thể thay đổi trạng thái");
+            }
+            if (request.getTrangThai() == TrangThaiThuCung.CHO_KHAM_LAI
+                    && hienTai != TrangThaiThuCung.DANG_CHO_DANG_BAI
+                    && hienTai != TrangThaiThuCung.DANG_CHO_NHAN_NUOI) {
+                throw new com.example.petup.exceptions.BadRequestException(
+                        "Chỉ có thể yêu cầu khám lại cho thú cưng đang ở trạng thái Chờ đăng bài hoặc Chờ nhận nuôi");
             }
         }
         return ResponseEntity.ok(ApiResponse.success("Cập nhật thành công", thuCungService.update(id, request)));

@@ -128,7 +128,7 @@ export function AdminDataProvider({ children }) {
           hinhAnh: b.hinhAnh || b.hinhAnhs?.[0] || '',
           hinhAnhThuCung: b.hinhAnhThuCung || b.hinhAnh || b.hinhAnhs?.[0] || '',
           hinhAnhs: b.hinhAnhs || [],
-          ngayDang: b.ngayDang ? b.ngayDang.substring(0, 10) : new Date().toISOString().split('T')[0],
+          ngayDang: b.ngayDang || '',
           nguoiDangId: b.nguoiDangId,
           tenNguoiDang: b.tenNguoiDang || 'Đội Cứu Hộ PetUp',
           nguoiDang: b.tenNguoiDang || 'Đội Cứu Hộ PetUp',
@@ -1022,8 +1022,16 @@ export function AdminDataProvider({ children }) {
 
   // Tổng hợp số lượng thông báo / yêu cầu chờ xử lý cho các mục trên Sidebar Admin
   const sidebarBadges = useMemo(() => {
-    const petsHealthQueue = pets.filter((p) => p.trangThai === 'CHO_KHAM' || p.trangThai === 'DANG_DIEU_TRI').length;
+    const petsHealthQueue = pets.filter((p) => p.trangThai === 'CHO_KHAM' || p.trangThai === 'CHO_KHAM_LAI' || p.trangThai === 'DANG_DIEU_TRI').length;
     const petsWaitingPost = pets.filter((p) => p.trangThai === 'DANG_CHO_DANG_BAI').length;
+    const petsReadyWithHiddenPost = pets.filter((p) => {
+      if (p.trangThai !== 'DANG_CHO_NHAN_NUOI') return false;
+      const petPosts = adoptionPosts.filter((item) => String(item.thuCungId) === String(p.id));
+      if (petPosts.length === 0) return false;
+      const hasVisiblePost = petPosts.some((item) => !(item.trangThai === false || item.trangThai === 'DA_AN'));
+      return !hasVisiblePost;
+    }).length;
+    const petsAttentionCount = petsWaitingPost + petsReadyWithHiddenPost;
     const pendingAdoptions = adoptionApplications.filter((a) => a.trangThai === 'CHO_DUYET').length;
 
     const pendingReportEvaluations = postReports.filter((r) => {
@@ -1064,8 +1072,8 @@ export function AdminDataProvider({ children }) {
           title: `${petsHealthQueue} thú cưng chờ khám / đang điều trị`
         }
         : {
-          count: petsWaitingPost,
-          title: `${petsWaitingPost} thú cưng chờ đăng bài`
+          count: petsAttentionCount,
+          title: `${petsWaitingPost} thú cưng chờ đăng bài, ${petsReadyWithHiddenPost} thú cưng chờ nhận nuôi có bài đăng đang ẩn`
         },
       '/admin/adoptions': {
         count: pendingAdoptions,
@@ -1104,7 +1112,7 @@ export function AdminDataProvider({ children }) {
         title: `${pendingContacts} lời nhắn liên hệ chưa xử lý`
       }
     };
-  }, [currentUser?.vaiTro, pets, adoptionApplications, postReports, donations, products, imports, orders, chatRooms, contactMessages]);
+  }, [currentUser?.vaiTro, pets, adoptionPosts, adoptionApplications, postReports, donations, products, imports, orders, chatRooms, contactMessages]);
 
   // Làm mới toàn bộ dữ liệu từ Database
   const resetToDefault = async () => {

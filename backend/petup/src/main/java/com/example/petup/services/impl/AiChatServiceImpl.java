@@ -861,7 +861,7 @@ public class AiChatServiceImpl implements AiChatService {
     private Map<String, Object> toolGetCenterStatistics() {
         long adoptable = thuCungRepository.countDangTimChuCoBaiDangHienThi();
         long caring = thuCungRepository.countByTrangThaiInAndNgayXoaIsNull(
-                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM));
+                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM, TrangThaiThuCung.CHO_KHAM_LAI));
         long adopted = thuCungRepository.countByTrangThaiAndNgayXoaIsNull(TrangThaiThuCung.DA_DUOC_NHAN_NUOI);
         long totalPets = thuCungRepository.findByNgayXoaIsNull().size();
         List<String> species = thuCungRepository.findDistinctLoai();
@@ -1027,7 +1027,7 @@ public class AiChatServiceImpl implements AiChatService {
     private String buildSmartDatabaseReply(String rawMessage) {
         List<ThuCung> adoptablePets = thuCungRepository.findDangTimChuCoBaiDangHienThi();
         long caringCount = thuCungRepository.countByTrangThaiInAndNgayXoaIsNull(
-                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM));
+                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM, TrangThaiThuCung.CHO_KHAM_LAI));
         long adoptedCount = thuCungRepository.countByTrangThaiAndNgayXoaIsNull(TrangThaiThuCung.DA_DUOC_NHAN_NUOI);
         List<SanPham> activeProducts = sanPhamRepository.findByNgayXoaIsNull().stream()
                 .filter(p -> p.getTrangThai() == TrangThaiSanPham.DANG_BAN
@@ -1180,6 +1180,7 @@ public class AiChatServiceImpl implements AiChatService {
             return "Chưa rõ";
         return switch (status) {
             case CHO_KHAM -> "Chờ khám sức khỏe";
+            case CHO_KHAM_LAI -> "Chờ khám lại";
             case DANG_DIEU_TRI -> "Đang điều trị y tế";
             case DANG_CHO_DANG_BAI -> "Đang chờ đăng bài nhận nuôi";
             case DANG_CHO_NHAN_NUOI -> "Đang chờ nhận nuôi";

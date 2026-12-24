@@ -25,7 +25,13 @@ export function formatCurrency(amount) {
 export function formatDateTime(dateStr) {
   if (!dateStr) return '—';
   try {
-    const d = new Date(dateStr);
+    const raw = String(dateStr).trim();
+    // Nếu chỉ có ngày (YYYY-MM-DD) thì không tự parse UTC để tránh lệch thành 07:00
+    const dateOnlyMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnlyMatch) {
+      return `${dateOnlyMatch[3]}/${dateOnlyMatch[2]}/${dateOnlyMatch[1]}`;
+    }
+    const d = new Date(raw);
     if (isNaN(d.getTime())) return dateStr;
     return d.toLocaleString('vi-VN', {
       hour: '2-digit',
@@ -117,6 +123,7 @@ export function StatCard({ title, value, subtext, icon: Icon, trend, trendUp }) 
 const BADGE_MAP = {
   // Thú cưng
   CHO_KHAM: { label: 'Chờ khám', dot: 'bg-amber-500', bg: 'bg-amber-50/70', text: 'text-amber-800', border: 'border-amber-200/80' },
+  CHO_KHAM_LAI: { label: 'Chờ khám lại', dot: 'bg-orange-500', bg: 'bg-orange-50/70', text: 'text-orange-800', border: 'border-orange-200/80' },
   DANG_DIEU_TRI: { label: 'Đang điều trị', dot: 'bg-violet-500', bg: 'bg-violet-50/70', text: 'text-violet-800', border: 'border-violet-200/80' },
   DANG_CHO_DANG_BAI: { label: 'Chờ đăng bài', dot: 'bg-sky-500', bg: 'bg-sky-50/70', text: 'text-sky-800', border: 'border-sky-200/80' },
   DANG_CHAM_SOC: { label: 'Đang chăm sóc', dot: 'bg-blue-500', bg: 'bg-blue-50/70', text: 'text-blue-800', border: 'border-blue-200/80' },

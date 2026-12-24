@@ -54,7 +54,8 @@ export default function BangDieuKhien() {
     (p) =>
       p.trangThai === 'DANG_CHAM_SOC' ||
       p.trangThai === 'DANG_DIEU_TRI' ||
-      p.trangThai === 'CHO_KHAM'
+      p.trangThai === 'CHO_KHAM' ||
+      p.trangThai === 'CHO_KHAM_LAI'
   ).length;
   const readyPets = pets.filter(
     (p) =>

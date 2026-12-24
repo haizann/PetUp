@@ -12,6 +12,7 @@ import {
   Trash2,
   Megaphone,
   Eye,
+  EyeOff,
   Upload,
   X,
   MapPin,
@@ -209,7 +210,7 @@ export default function QuanLyThuCung() {
   const [selectedAdoptionPost, setSelectedAdoptionPost] = useState(null);
   const [editingAdoptionPostId, setEditingAdoptionPostId] = useState(null);
   const [selectedPet, setSelectedPet] = useState(null);
-  const canRequestReExam = Boolean(!isVet && selectedPet && !['CHO_KHAM', 'DANG_DIEU_TRI', 'DA_DUOC_NHAN_NUOI', 'DA_MAT'].includes(selectedPet.trangThai));
+  const canRequestReExam = Boolean(!isVet && selectedPet && ['DANG_CHO_DANG_BAI', 'DANG_CHO_NHAN_NUOI'].includes(selectedPet.trangThai));
   const [postForm, setPostForm] = useState({ tieuDe: '', noiDung: '' });
   const [uploadingPostImages, setUploadingPostImages] = useState(false);
 
@@ -298,7 +299,7 @@ export default function QuanLyThuCung() {
             noiDung: matched.noiDung,
             hinhAnh: matched.hinhAnhs?.[0] || matched.hinhAnh || pet.hinhAnh || '',
             hinhAnhs: matched.hinhAnhs || (matched.hinhAnh ? [matched.hinhAnh] : []),
-            ngayDang: matched.ngayDang ? String(matched.ngayDang).substring(0, 10) : '',
+            ngayDang: matched.ngayDang || '',
             tenNguoiDang: matched.tenNguoiDang || 'Đội Cứu Hộ PetUp',
             trangThai: (matched.trangThai === false || matched.trangThai === 'DA_AN') ? 'DA_AN' : 'DANG_HIEN_THI'
           });
@@ -325,29 +326,53 @@ export default function QuanLyThuCung() {
 
   const handleRequestReExam = async () => {
     if (!selectedPet) return;
-    if (selectedPet.trangThai === 'CHO_KHAM' || selectedPet.trangThai === 'DANG_DIEU_TRI') {
-      showToast('Thú cưng hiện đang trong quá trình khám hoặc điều trị!', 'info');
+    if (!['DANG_CHO_DANG_BAI', 'DANG_CHO_NHAN_NUOI'].includes(selectedPet.trangThai)) {
+      showToast('Chỉ có thể yêu cầu khám lại cho thú cưng đang Chờ đăng bài hoặc Chờ nhận nuôi!', 'warning');
       return;
     }
     setSubmitting(true);
     try {
       const res = await updatePet(selectedPet.id, {
         ...selectedPet,
-        trangThai: 'CHO_KHAM'
+        trangThai: 'CHO_KHAM_LAI'
       });
       if (res?.success !== false) {
         showToast(
           linkedAdoptionPost
-            ? `Đã chuyển thú cưng "${selectedPet.tenThuCung}" về Chờ khám và tạm ẩn bài đăng nhận nuôi!`
-            : `Đã chuyển thú cưng "${selectedPet.tenThuCung}" về trạng thái Chờ khám!`,
+            ? `Đã chuyển thú cưng "${selectedPet.tenThuCung}" sang Chờ khám lại và tạm ẩn bài đăng nhận nuôi!`
+            : `Đã chuyển thú cưng "${selectedPet.tenThuCung}" sang trạng thái Chờ khám lại!`,
           'success'
         );
-        setSelectedPet((prev) => ({ ...prev, trangThai: 'CHO_KHAM' }));
+        setSelectedPet((prev) => ({ ...prev, trangThai: 'CHO_KHAM_LAI' }));
         setSelectedAdoptionPost((prev) => (prev ? { ...prev, trangThai: 'DA_AN' } : prev));
         await loadPets();
         if (refreshData) await refreshData();
       } else {
         showToast('Lỗi: ' + (res?.message || 'Không thể yêu cầu khám lại'), 'error');
+      }
+    } catch (err) {
+      showToast('Lỗi kết nối: ' + err.message, 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleTogglePostVisibilityFromDetail = async () => {
+    if (!selectedAdoptionPost || !canEditSelectedAdoptionPost) return;
+    const isCurrentlyVisible = !(selectedAdoptionPost.trangThai === false || selectedAdoptionPost.trangThai === 'DA_AN');
+    const nextVisible = !isCurrentlyVisible;
+    setSubmitting(true);
+    try {
+      const res = await updateAdoptionPost(selectedAdoptionPost.id, {
+        trangThai: nextVisible
+      });
+      if (res?.success !== false) {
+        setSelectedAdoptionPost((prev) => (prev ? { ...prev, trangThai: nextVisible ? 'DANG_HIEN_THI' : 'DA_AN' } : prev));
+        showToast(nextVisible ? 'Đã hiển thị bài đăng nhận nuôi!' : 'Đã ẩn bài đăng nhận nuôi!', 'success');
+        await loadPets();
+        if (refreshData) await refreshData();
+      } else {
+        showToast('Lỗi: ' + (res?.message || 'Không thể cập nhật trạng thái bài đăng'), 'error');
       }
     } catch (err) {
       showToast('Lỗi kết nối: ' + err.message, 'error');
@@ -731,7 +756,10 @@ export default function QuanLyThuCung() {
           className="text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         >
           <option value="ALL">Tất cả trạng thái</option>
-          {trangThaiOptions.map((o) => (
+          {(isVet
+            ? trangThaiOptions.filter((o) => ['CHO_KHAM', 'CHO_KHAM_LAI', 'DANG_DIEU_TRI'].includes(o.code))
+            : trangThaiOptions
+          ).map((o) => (
             <option key={o.code} value={o.code}>{o.label}</option>
           ))}
         </select>
@@ -763,22 +791,29 @@ export default function QuanLyThuCung() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
                 {pets.map((pet) => {
+                  const petPost = adoptionPosts.find((item) => String(item.thuCungId) === String(pet.id)) || null;
+                  const hasPost = Boolean(petPost);
+                  const isPostHidden = hasPost && (petPost.trangThai === false || petPost.trangThai === 'DA_AN');
+                  const isReadyWithHiddenPost = pet.trangThai === 'DANG_CHO_NHAN_NUOI' && isPostHidden;
                   const isPriority = pet.trangThai === 'DANG_CHO_DANG_BAI';
-                  const hasPost = adoptionPosts.some((item) => String(item.thuCungId) === String(pet.id));
                   return (
                     <tr
                       key={pet.id}
                       className={`transition ${
                         isPriority
                           ? 'bg-amber-50/55 hover:bg-amber-50/85 font-semibold text-slate-900'
-                          : 'hover:bg-slate-50/80'
+                          : isReadyWithHiddenPost
+                            ? 'bg-orange-50/40 hover:bg-orange-50/75'
+                            : 'hover:bg-slate-50/80'
                       }`}
                     >
                       <td
                         className={`px-4 py-3.5 whitespace-nowrap font-mono ${
                           isPriority
                             ? 'font-extrabold text-slate-950 shadow-[inset_3px_0_0_0_#f59e0b]'
-                            : 'font-bold text-slate-700'
+                            : isReadyWithHiddenPost
+                              ? 'font-bold text-slate-900 shadow-[inset_3px_0_0_0_#f97316]'
+                              : 'font-bold text-slate-700'
                         }`}
                         title={pet.id}
                       >
@@ -858,29 +893,53 @@ export default function QuanLyThuCung() {
                           ) : (
                             <>
                               {(pet.daKiemTraSucKhoe || pet.trangThai === 'DANG_CHO_DANG_BAI' || hasPost) && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const post = adoptionPosts.find((item) => String(item.thuCungId) === String(pet.id));
-                                    if (post) {
+                                isReadyWithHiddenPost ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
                                       setSelectedPet(pet);
-                                      setSelectedAdoptionPost(post);
+                                      setSelectedAdoptionPost(petPost);
                                       setIsPostDetailModalOpen(true);
-                                    } else {
-                                      handleOpenPost(pet);
+                                    }}
+                                    className="p-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-300 transition"
+                                    title="Bài đăng đang ẩn — Bấm để xem hoặc bật hiển thị"
+                                  >
+                                    <EyeOff className="w-4 h-4" />
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (petPost) {
+                                        setSelectedPet(pet);
+                                        setSelectedAdoptionPost(petPost);
+                                        setIsPostDetailModalOpen(true);
+                                      } else {
+                                        handleOpenPost(pet);
+                                      }
+                                    }}
+                                    className={`p-1.5 rounded-lg transition ${
+                                      hasPost
+                                        ? isPostHidden
+                                          ? 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+                                          : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'
+                                        : pet.trangThai === 'DANG_CHO_DANG_BAI'
+                                          ? 'text-sky-600 hover:text-sky-700 hover:bg-sky-50'
+                                          : 'text-slate-500 hover:text-emerald-700 hover:bg-emerald-50'
+                                    }`}
+                                    title={
+                                      hasPost
+                                        ? (isPostHidden ? 'Xem bài đăng (Đã ẩn)' : 'Xem bài đăng (Đang hiển thị)')
+                                        : 'Đăng bài nhận nuôi'
                                     }
-                                  }}
-                                  className={`p-1.5 rounded-lg transition ${
-                                    hasPost
-                                      ? 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'
-                                      : pet.trangThai === 'DANG_CHO_DANG_BAI'
-                                        ? 'text-sky-600 hover:text-sky-700 hover:bg-sky-50'
-                                        : 'text-slate-500 hover:text-emerald-700 hover:bg-emerald-50'
-                                  }`}
-                                  title={hasPost ? 'Xem bài đăng' : 'Đăng bài nhận nuôi'}
-                                >
-                                  <Megaphone className="w-4 h-4" />
-                                </button>
+                                  >
+                                    {hasPost && isPostHidden ? (
+                                      <EyeOff className="w-4 h-4" />
+                                    ) : (
+                                      <Megaphone className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                )
                               )}
                               <button
                                 type="button"
@@ -1061,7 +1120,7 @@ export default function QuanLyThuCung() {
                 )}
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setIsPostDetailModalOpen(false)}
@@ -1069,6 +1128,23 @@ export default function QuanLyThuCung() {
               >
                 Đóng
               </button>
+              {!isVet && canEditSelectedAdoptionPost && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleTogglePostVisibilityFromDetail}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition disabled:opacity-50 ${
+                    (selectedAdoptionPost.trangThai === false || selectedAdoptionPost.trangThai === 'DA_AN')
+                      ? 'bg-sky-600 hover:bg-sky-700 text-white shadow-xs'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  {(selectedAdoptionPost.trangThai === false || selectedAdoptionPost.trangThai === 'DA_AN')
+                    ? 'Hiển thị bài đăng'
+                    : 'Ẩn bài đăng'}
+                </button>
+              )}
               {!isVet && (
                 <button
                   type="button"

@@ -195,8 +195,9 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
             return;
 
         // Quy tắc đồng bộ:
-        // DU_DIEU_KIEN → Nếu thú cưng đã có bài đăng nhận nuôi sẵn (chưa bị xóa) thì mở
-        // lại bài đăng đó và chuyển thú cưng về DANG_CHO_NHAN_NUOI;
+        // DU_DIEU_KIEN → Nếu thú cưng đã có bài đăng nhận nuôi sẵn (chưa bị xóa) thì
+        // chuyển thú cưng sang DANG_CHO_NHAN_NUOI nhưng KHÔNG tự động bật hiển thị bài
+        // đăng (quản lý sẽ chủ động bấm hiển thị bài đăng);
         // nếu chưa có bài đăng nào thì chuyển sang DANG_CHO_DANG_BAI.
         // CAN_DIEU_TRI → DANG_DIEU_TRI (ẩn bài đăng)
         // CAN_CHAM_SOC → DANG_DIEU_TRI (ẩn bài đăng)
@@ -204,8 +205,8 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
         if (newestRecord.getKetLuan() != null) {
             switch (newestRecord.getKetLuan()) {
                 case DU_DIEU_KIEN -> {
-                    boolean daMoLaiBaiDang = moLaiBaiDangNhanNuoiNeuCoSan(thuCung.getId());
-                    if (daMoLaiBaiDang) {
+                    boolean daCoBaiDangSan = coBaiDangNhanNuoiSan(thuCung.getId());
+                    if (daCoBaiDangSan) {
                         thuCung.setTrangThai(TrangThaiThuCung.DANG_CHO_NHAN_NUOI);
                     } else {
                         thuCung.setTrangThai(TrangThaiThuCung.DANG_CHO_DANG_BAI);
@@ -249,29 +250,10 @@ public class HoSoYTeServiceImpl implements HoSoYTeService {
         }
     }
 
-    private boolean moLaiBaiDangNhanNuoiNeuCoSan(UUID thuCungId) {
+    private boolean coBaiDangNhanNuoiSan(UUID thuCungId) {
         List<BaiDangNhanNuoi> existingPosts = baiDangNhanNuoiRepository
                 .findByThuCungIdAndNgayXoaIsNullOrderByNgayDangDesc(thuCungId);
-        if (existingPosts == null || existingPosts.isEmpty()) {
-            return false;
-        }
-
-    // Mở lại bài đăng gần nhất của thú cưng (và đảm bảo các bản ghi cũ hơn nếu có
-    // không bị trùng active)
-        BaiDangNhanNuoi latestPost = existingPosts.get(0);
-        latestPost.setTrangThai(true);
-        latestPost.setNgayCapNhat(LocalDateTime.now());
-        baiDangNhanNuoiRepository.save(latestPost);
-
-        for (int i = 1; i < existingPosts.size(); i++) {
-            BaiDangNhanNuoi older = existingPosts.get(i);
-            if (Boolean.TRUE.equals(older.getTrangThai())) {
-                older.setTrangThai(false);
-                older.setNgayCapNhat(LocalDateTime.now());
-                baiDangNhanNuoiRepository.save(older);
-            }
-        }
-        return true;
+        return existingPosts != null && !existingPosts.isEmpty();
     }
 
     @Override

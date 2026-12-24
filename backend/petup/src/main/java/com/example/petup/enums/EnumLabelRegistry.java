@@ -32,6 +32,7 @@ public final class EnumLabelRegistry {
 
         // Thú cưng
         l("CHO_KHAM", "Chờ khám");
+        l("CHO_KHAM_LAI", "Chờ khám lại");
         l("DANG_DIEU_TRI", "Đang điều trị");
         l("DANG_CHO_DANG_BAI", "Chờ đăng bài");
         l("DANG_CHO_NHAN_NUOI", "Đang chờ nhận nuôi");

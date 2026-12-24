@@ -81,10 +81,11 @@ export function AboutPage() {
   const loadAboutCases = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
     try {
-      const [statsRes, treatingRes, examRes, adoptedRes] = await Promise.allSettled([
+      const [statsRes, treatingRes, examRes, reExamRes, adoptedRes] = await Promise.allSettled([
         apiClient.getPetPublicStats(),
         apiClient.getPetsByStatus('DANG_DIEU_TRI'),
         apiClient.getPetsByStatus('CHO_KHAM'),
+        apiClient.getPetsByStatus('CHO_KHAM_LAI'),
         apiClient.getPetsByStatus('DA_DUOC_NHAN_NUOI')
       ]);
 
@@ -92,10 +93,15 @@ export function AboutPage() {
         treatingRes.status === 'fulfilled' && treatingRes.value?.success && Array.isArray(treatingRes.value.data)
           ? treatingRes.value.data
           : [];
-      const waitingExam =
+      const waitingExamInitial =
         examRes.status === 'fulfilled' && examRes.value?.success && Array.isArray(examRes.value.data)
           ? examRes.value.data
           : [];
+      const waitingReExam =
+        reExamRes.status === 'fulfilled' && reExamRes.value?.success && Array.isArray(reExamRes.value.data)
+          ? reExamRes.value.data
+          : [];
+      const waitingExam = [...waitingExamInitial, ...waitingReExam];
       const adopted =
         adoptedRes.status === 'fulfilled' && adoptedRes.value?.success && Array.isArray(adoptedRes.value.data)
           ? adoptedRes.value.data

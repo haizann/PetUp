@@ -55,7 +55,8 @@ public class BaiDangNhanNuoiServiceImpl implements BaiDangNhanNuoiService {
                         && b.getThuCung().getTrangThai() != TrangThaiThuCung.DA_MAT
                         && b.getThuCung().getTrangThai() != TrangThaiThuCung.DANG_DIEU_TRI
                         && b.getThuCung().getTrangThai() != TrangThaiThuCung.TAM_NGUNG_NHAN_NUOI
-                        && b.getThuCung().getTrangThai() != TrangThaiThuCung.CHO_KHAM)
+                        && b.getThuCung().getTrangThai() != TrangThaiThuCung.CHO_KHAM
+                        && b.getThuCung().getTrangThai() != TrangThaiThuCung.CHO_KHAM_LAI)
                 .map(this::toResponse).collect(Collectors.toList());
     }
 
@@ -146,6 +147,10 @@ public class BaiDangNhanNuoiServiceImpl implements BaiDangNhanNuoiService {
             if (thuCung.getTrangThai() == TrangThaiThuCung.CHO_KHAM) {
                 throw new BadRequestException(
                         "Thú cưng đang chờ khám sức khỏe, chưa đủ điều kiện tạo bài đăng nhận nuôi");
+            }
+            if (thuCung.getTrangThai() == TrangThaiThuCung.CHO_KHAM_LAI) {
+                throw new BadRequestException(
+                        "Thú cưng đang chờ khám lại, chưa đủ điều kiện tạo bài đăng nhận nuôi");
             }
             if (thuCung.getTrangThai() == TrangThaiThuCung.TAM_NGUNG_NHAN_NUOI) {
                 throw new BadRequestException("Thú cưng đang tạm ngừng nhận nuôi, không thể tạo bài đăng");

@@ -129,7 +129,7 @@ public class ThuCungServiceImpl implements ThuCungService {
     @Transactional(readOnly = true)
     public java.util.Map<String, Long> getThongKeCongKhai() {
         long dangChamSoc = thuCungRepository.countByTrangThaiInAndNgayXoaIsNull(
-                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM));
+                List.of(TrangThaiThuCung.DANG_DIEU_TRI, TrangThaiThuCung.CHO_KHAM, TrangThaiThuCung.CHO_KHAM_LAI));
         long daCoMaiAm = thuCungRepository.countByTrangThaiAndNgayXoaIsNull(TrangThaiThuCung.DA_DUOC_NHAN_NUOI);
         long dangTimChu = thuCungRepository.countDangTimChuCoBaiDangHienThi();
         java.util.Map<String, Long> stats = new java.util.LinkedHashMap<>();
@@ -207,8 +207,45 @@ public class ThuCungServiceImpl implements ThuCungService {
                         builder.upper(root.get("nguonTiepNhan")),
                         NGUON_TIEP_NHAN_MAC_DINH));
             }
-            com.example.petup.utils.SpecificationUtils.applyPriorityStatusOrder(
-                    root, query, builder, "trangThai", TrangThaiThuCung.DANG_CHO_DANG_BAI, pageable, "ngayTao");
+            if (query != null && !Long.class.equals(query.getResultType())
+                    && !long.class.equals(query.getResultType())) {
+                var hiddenPostSub = query.subquery(UUID.class);
+                var hiddenPostRoot = hiddenPostSub.from(BaiDangNhanNuoi.class);
+                hiddenPostSub.select(hiddenPostRoot.get("id")).where(
+                        builder.equal(hiddenPostRoot.get("thuCung"), root),
+                        builder.isNull(hiddenPostRoot.get("ngayXoa")),
+                        builder.equal(hiddenPostRoot.get("trangThai"), false));
+
+                var activePostSub = query.subquery(UUID.class);
+                var activePostRoot = activePostSub.from(BaiDangNhanNuoi.class);
+                activePostSub.select(activePostRoot.get("id")).where(
+                        builder.equal(activePostRoot.get("thuCung"), root),
+                        builder.isNull(activePostRoot.get("ngayXoa")),
+                        builder.equal(activePostRoot.get("trangThai"), true));
+
+                var readyWithHiddenPost = builder.and(
+                        builder.equal(root.get("trangThai"), TrangThaiThuCung.DANG_CHO_NHAN_NUOI),
+                        builder.exists(hiddenPostSub),
+                        builder.not(builder.exists(activePostSub)));
+
+                var priorityRank = builder.<Integer>selectCase()
+                        .when(builder.equal(root.get("trangThai"), TrangThaiThuCung.DANG_CHO_DANG_BAI), 0)
+                        .when(readyWithHiddenPost, 0)
+                        .otherwise(1);
+
+                var orders = new java.util.ArrayList<jakarta.persistence.criteria.Order>();
+                orders.add(builder.asc(priorityRank));
+                if (pageable != null && pageable.getSort().isSorted()) {
+                    for (org.springframework.data.domain.Sort.Order sortOrder : pageable.getSort()) {
+                        orders.add(sortOrder.isAscending()
+                                ? builder.asc(root.get(sortOrder.getProperty()))
+                                : builder.desc(root.get(sortOrder.getProperty())));
+                    }
+                } else {
+                    orders.add(builder.desc(root.get("ngayTao")));
+                }
+                query.orderBy(orders);
+            }
             return builder.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
         };
         return thuCungRepository
@@ -317,6 +354,12 @@ public class ThuCungServiceImpl implements ThuCungService {
         // kết
         // luận sức khỏe hợp lệ
         if (request.getTrangThai() != null && request.getTrangThai() != thuCung.getTrangThai()) {
+            if (request.getTrangThai() == TrangThaiThuCung.CHO_KHAM_LAI
+                    && thuCung.getTrangThai() != TrangThaiThuCung.DANG_CHO_DANG_BAI
+                    && thuCung.getTrangThai() != TrangThaiThuCung.DANG_CHO_NHAN_NUOI) {
+                throw new BadRequestException(
+                        "Chỉ có thể yêu cầu khám lại cho thú cưng đang ở trạng thái Chờ đăng bài hoặc Chờ nhận nuôi.");
+            }
             if (request.getTrangThai() == TrangThaiThuCung.DANG_CHO_DANG_BAI
                     || request.getTrangThai() == TrangThaiThuCung.DANG_CHO_NHAN_NUOI) {
                 boolean daKham = hoSoYTeRepository.findByThuCungId(id).stream()
@@ -328,11 +371,12 @@ public class ThuCungServiceImpl implements ThuCungService {
             }
 
             // Business Rule: Nếu thú cưng không còn đủ điều kiện (đang điều trị, mất, tạm
-            // ngừng, chờ khám), tự động ẩn bài đăng liên quan
+            // ngừng, chờ khám / chờ khám lại), tự động ẩn bài đăng liên quan
             if (request.getTrangThai() == TrangThaiThuCung.DANG_DIEU_TRI
                     || request.getTrangThai() == TrangThaiThuCung.DA_MAT
                     || request.getTrangThai() == TrangThaiThuCung.TAM_NGUNG_NHAN_NUOI
-                    || request.getTrangThai() == TrangThaiThuCung.CHO_KHAM) {
+                    || request.getTrangThai() == TrangThaiThuCung.CHO_KHAM
+                    || request.getTrangThai() == TrangThaiThuCung.CHO_KHAM_LAI) {
                 List<BaiDangNhanNuoi> postsOfPet = baiDangNhanNuoiRepository
                         .findByThuCungIdAndNgayXoaIsNullOrderByNgayDangDesc(id);
                 for (BaiDangNhanNuoi p : postsOfPet) {

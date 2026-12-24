@@ -462,16 +462,17 @@ export const apiClient = {
     }
 
     try {
-      const [dieuTriRes, choKhamRes, daNhanNuoiRes, choNhanNuoiRes] = await Promise.all([
+      const [dieuTriRes, choKhamRes, choKhamLaiRes, daNhanNuoiRes, choNhanNuoiRes] = await Promise.all([
         this.getPetsByStatus('DANG_DIEU_TRI'),
         this.getPetsByStatus('CHO_KHAM'),
+        this.getPetsByStatus('CHO_KHAM_LAI'),
         this.getPetsByStatus('DA_DUOC_NHAN_NUOI'),
         this.getPetsByStatus('DANG_CHO_NHAN_NUOI'),
       ]);
       return {
         success: true,
         data: {
-          dangChamSoc: (dieuTriRes.data?.length || 0) + (choKhamRes.data?.length || 0),
+          dangChamSoc: (dieuTriRes.data?.length || 0) + (choKhamRes.data?.length || 0) + (choKhamLaiRes.data?.length || 0),
           daCoMaiAm: daNhanNuoiRes.data?.length || 0,
           dangTimChu: choNhanNuoiRes.data?.length || 0,
         }
